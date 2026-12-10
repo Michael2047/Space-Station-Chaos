@@ -365,7 +365,7 @@ Config.Basement = table.freeze({
 -- lies (user, 2026-12-09); a Robux revive (and the training's) wakes up next to a bed in the Living
 -- Quarters. A new day does not revive. Everyone dead: AllDeadSeconds to revive, then the round ends.
 Config.Death = table.freeze({
-	ReviveProductId = 3737103013, -- developer product "revive" (0 = none: no Robux button)
+	ReviveProductId = 3742663447, -- developer product "Revive" (this game's, created 2026-12-10) (0 = none: no Robux button)
 	ReviveRobux = 25, -- its price, shown on the button (the product's real price is set on Roblox)
 	AllDeadSeconds = 15, -- everyone dead: this long to buy a revive before the round ends
 	DefibHoldSeconds = 3, -- hold E on the body with a defibrillator
@@ -778,16 +778,18 @@ Config.Day = table.freeze({
 -- a circle and shows the sun. Then a station panel slides up over the lower half of the clock and
 -- shows the day's rows one by one (mandatory tasks, optional tasks, energy quota, MVP, earnings) and
 -- stays for HoldSeconds. The next morning waits for all of it (about 10 s with every row).
--- The clock: ReplicatedStorage.DayClock (Blender: art/day-clock/day_clock_model.py, asset
--- 100522396268413) with ClockBody / ClockDisc and their outlines; the face looks to -Z.
+-- The "clock": since 2026-12-10 a ship's porthole (user's pick, in place of the old sun-and-moon day clock):
+-- ReplicatedStorage.CyclePorthole (Blender: art/cycle-screen/cycle_porthole.py) with ClockBody (the hull
+-- plate with a round window) / ClockDisc (space: a near Earth, a far Earth after the turn) and their
+-- outlines; the face looks to -Z. Asset 72235618730251 (imported x100: scaled back to 4.3 studs wide).
 Config.DaySummary = table.freeze({
 	ClockInSeconds = 0.4, -- the black fades in and the clock pops up
-	NightSeconds = 0.5, -- the moon in the window before the turn
-	SpinSeconds = 1.2, -- the disc turns from night to day
-	SunSeconds = 0.4, -- the sun in the window before the rows
+	NightSeconds = 0.5, -- the near Earth in the window before the turn
+	SpinSeconds = 1.2, -- the disc turns: Earth drifts away
+	SunSeconds = 0.4, -- the far Earth in the window before the rows
 	RowStepSeconds = 0.4, -- one row appears this often
 	HoldSeconds = 5, -- after the last row: time to read
-	ClockModel = "DayClock", -- in ReplicatedStorage
+	ClockModel = "CyclePorthole", -- in ReplicatedStorage
 	CameraDistance = 4.4, -- in clock radii, from the face
 	CameraFov = 30, -- degrees
 	TiltDegrees = 10, -- the camera looks at the clock a little from above (it stays still)
@@ -801,20 +803,21 @@ Config.DaySummary = table.freeze({
 	ScreenShare = 0.85, -- and the stack never takes more than this part of the screen height
 	CheckImage = "rbxassetid://97959327445064", -- green tick
 	CrossImage = "rbxassetid://87341711905684", -- red cross
-	-- The background: our station at night, fading to the morning while the disc turns
-	-- (art/day-clock/day_backdrop.py; the darker edges are baked into the pictures). 2 x 2 tiles each:
+	-- The background: our ship among the stars, Earth behind it, the windows dark (Night: the crew
+	-- asleep), lighting up while the disc turns (Morning: a new cycle) (art/cycle-screen/cycle_backdrop.py;
+	-- the darker edges are baked into the pictures). 2 x 2 tiles each:
 	-- 1 top left, 2 top right, 3 bottom left, 4 bottom right (Roblox may shrink one big image).
 	NightImages = table.freeze({
-		"rbxassetid://79597775177515",
-		"rbxassetid://99151082198960",
-		"rbxassetid://80302435518073",
-		"rbxassetid://83930429755024",
+		"rbxassetid://118694921602663",
+		"rbxassetid://80916923158220",
+		"rbxassetid://85851867617323",
+		"rbxassetid://75572534718224",
 	}),
 	MorningImages = table.freeze({
-		"rbxassetid://100440547759317",
-		"rbxassetid://128893492103472",
-		"rbxassetid://86675479059149",
-		"rbxassetid://134619750514017",
+		"rbxassetid://74316942055187",
+		"rbxassetid://100078137129681",
+		"rbxassetid://95764116753912",
+		"rbxassetid://127969176253561",
 	}),
 	BackdropDim = 0.4, -- the background is this much darker, so the clock and the panel stand out
 	-- TESTING ONLY: in Studio the screen shows (with sample numbers) this long after you spawn,
@@ -1461,15 +1464,15 @@ end
 Config.RobuxShop = table.freeze({
 	Sections = table.freeze({ "Items", "Team" }),
 	Products = table.freeze({
-		robuxProduct({ Id = "HazmatSuit", Section = "Items", Kind = "Item", ShopId = "HazmatSuit", Name = "Hazmat suit", Description = "A clean suit, right into your hands.", Robux = 15, ProductId = 3740774200 }),
-		robuxProduct({ Id = "FireExtinguisher", Section = "Items", Kind = "Item", ShopId = "FireExtinguisher", Name = "Fire extinguisher", Description = "A full extinguisher, right into your hands.", Robux = 10, ProductId = 3740774280 }),
-		robuxProduct({ Id = "Adrenaline", Section = "Items", Kind = "Item", ShopId = "Adrenaline", Name = "Adrenaline shot", Description = "Removes tiredness, +10 % speed for 60 s.", Robux = 10, ProductId = 3740774295 }),
-		robuxProduct({ Id = "Tablets", Section = "Items", Kind = "Item", ShopId = "Tablets", Name = "Tablets", Description = "Halves the radiation on your body.", Robux = 5, ProductId = 3740774318 }),
-		robuxProduct({ Id = "Bandage", Section = "Items", Kind = "Item", ShopId = "Bandage", Name = "Bandage", Description = "Restores 30 % of health.", Robux = 5, ProductId = 3740774436 }),
-		robuxProduct({ Id = "TeamMoney500", Section = "Team", Kind = "Money", Amount = 500, Name = "+500 Credits", Description = "For the whole team, right now.", Robux = 25, ProductId = 3740774452 }),
-		robuxProduct({ Id = "TeamMoney1500", Section = "Team", Kind = "Money", Amount = 1500, Name = "+1500 Credits", Description = "For the whole team, right now.", Robux = 59, ProductId = 3740774499 }),
-		robuxProduct({ Id = "ExpressFuel", Section = "Team", Kind = "Fuel", ShopId = "Pu239", Name = "Express Antimatter", Description = "An Antimatter Cell drops into the Cargo Bay now. Free for the team.", Robux = 25, ProductId = 3740774523 }),
-		robuxProduct({ Id = "Cleanup", Section = "Team", Kind = "Cleanup", Name = "Radiation cleanup", Description = "Radiation and tiredness gone for the whole team.", Robux = 29, ProductId = 3740774543 }),
+		robuxProduct({ Id = "HazmatSuit", Section = "Items", Kind = "Item", ShopId = "HazmatSuit", Name = "Hazmat suit", Description = "A clean suit, right into your hands.", Robux = 15, ProductId = 3742663265 }),
+		robuxProduct({ Id = "FireExtinguisher", Section = "Items", Kind = "Item", ShopId = "FireExtinguisher", Name = "Fire extinguisher", Description = "A full extinguisher, right into your hands.", Robux = 10, ProductId = 3742663415 }),
+		robuxProduct({ Id = "Adrenaline", Section = "Items", Kind = "Item", ShopId = "Adrenaline", Name = "Adrenaline shot", Description = "Removes tiredness, +10 % speed for 60 s.", Robux = 10, ProductId = 3742663420 }),
+		robuxProduct({ Id = "Tablets", Section = "Items", Kind = "Item", ShopId = "Tablets", Name = "Tablets", Description = "Halves the radiation on your body.", Robux = 5, ProductId = 3742663426 }),
+		robuxProduct({ Id = "Bandage", Section = "Items", Kind = "Item", ShopId = "Bandage", Name = "Bandage", Description = "Restores 30 % of health.", Robux = 5, ProductId = 3742663431 }),
+		robuxProduct({ Id = "TeamMoney500", Section = "Team", Kind = "Money", Amount = 500, Name = "+500 Credits", Description = "For the whole team, right now.", Robux = 25, ProductId = 3742663434 }),
+		robuxProduct({ Id = "TeamMoney1500", Section = "Team", Kind = "Money", Amount = 1500, Name = "+1500 Credits", Description = "For the whole team, right now.", Robux = 59, ProductId = 3742663436 }),
+		robuxProduct({ Id = "ExpressFuel", Section = "Team", Kind = "Fuel", ShopId = "Pu239", Name = "Express Antimatter", Description = "An Antimatter Cell drops into the Cargo Bay now. Free for the team.", Robux = 25, ProductId = 3742663442 }),
+		robuxProduct({ Id = "Cleanup", Section = "Team", Kind = "Cleanup", Name = "Radiation cleanup", Description = "Radiation and tiredness gone for the whole team.", Robux = 29, ProductId = 3742663444 }),
 	}),
 	QueueSeconds = 1, -- how often a waiting purchase (dead buyer, day changing) is tried again
 	OpenKey = Enum.KeyCode.B, -- opens / closes the shop window (the SHOP button too: phones)

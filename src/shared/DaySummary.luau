@@ -120,7 +120,7 @@ function DaySummary.signedMoney(amount: number): string
 end
 
 function DaySummary.breakdownText(e: Earnings): string
-	local parts = { "Energy " .. DaySummary.signedMoney(e.Energy) }
+	local parts = { "Distance " .. DaySummary.signedMoney(e.Energy) } -- the pay for the km flown
 	if e.Sales > 0 then
 		table.insert(parts, "Waste " .. DaySummary.signedMoney(e.Sales))
 	end

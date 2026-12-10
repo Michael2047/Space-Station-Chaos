@@ -689,4 +689,5 @@ def main():
     print("GAME OVER SHIP DONE", report)
 
 
-main()
+if __name__ == "__main__":  # imported by art/cycle-screen/cycle_backdrop.py for the ship's shapes
+    main()

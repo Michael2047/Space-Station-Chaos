@@ -38,6 +38,14 @@ return function(t)
 		return model
 	end
 
+	-- the row shows the distance flown against the plan, in km (CLAUDE.md: the energy plan became a
+	-- distance plan)
+	t.test("makeScreen: the quota row is the distance quota", function()
+		local screen = DaySummaryController.makeScreen(nil)
+		expect.equal(screen.Rows.Quota:FindFirstChild("Label").Text, "Distance quota")
+		screen.Gui:Destroy()
+	end)
+
 	t.test("makeScreen: a hidden screen with the clock and every row", function()
 		local screen = DaySummaryController.makeScreen(fakeClock())
 		expect.falsy(screen.Gui.Enabled)
@@ -184,6 +192,30 @@ return function(t)
 	end)
 
 	-- Without the model (not inserted yet) the screen still works, just without a clock.
+	-- The porthole that replaced the sun-and-moon clock (user, 2026-12-10), as inserted in Studio
+	-- (art/cycle-screen/cycle_porthole.py): a body and a disc, each with its outline, the face to -Z.
+	t.test("the real porthole in ReplicatedStorage: body, disc and their outlines", function()
+		local model = game:GetService("ReplicatedStorage"):FindFirstChild(Config.DaySummary.ClockModel)
+		if model == nil then
+			error("no " .. Config.DaySummary.ClockModel .. " model in ReplicatedStorage")
+		end
+		for _, name in { "ClockBody", "ClockBodyOutline", "ClockDisc", "ClockDiscOutline" } do
+			local part = model:FindFirstChild(name, true)
+			expect.truthy(part ~= nil and part:IsA("BasePart"))
+		end
+		local screen = DaySummaryController.makeScreen(model)
+		expect.truthy(screen.Clock3D ~= nil)
+		expect.equal(#screen.DiscParts, 2)
+		-- the face looks to -Z: the disc sits behind the hull plate (+Z of the body's middle)
+		local body = screen.Clock3D:FindFirstChild("ClockBody", true) :: BasePart
+		expect.near(body.CFrame.Position.Z, 0, 0.001)
+		local disc = screen.Clock3D:FindFirstChild("ClockDisc", true) :: BasePart
+		expect.truthy(disc.CFrame.Position.Z > 0)
+		-- as wide as the old clock: the camera stands off by the body's radius
+		expect.near(math.max(body.Size.X, body.Size.Y), 4.3, 0.2)
+		screen.Gui:Destroy()
+	end)
+
 	t.test("makeScreen without the clock model: no clock, no error", function()
 		local screen = DaySummaryController.makeScreen(nil)
 		expect.equal(screen.Clock3D, nil)
@@ -285,7 +317,7 @@ return function(t)
 		expect.equal(screen.Rows.Mvp:FindFirstChild("Face", true).Image, DaySummaryController.faceImage(123))
 		expect.equal(screen.Rows.Mvp:FindFirstChild("Value", true).Text, "Alex")
 		expect.equal(screen.Rows.Earnings:FindFirstChild("Value", true).Text, "+496")
-		expect.equal(screen.Rows.Earnings:FindFirstChild("Detail", true).Text, "Energy +412 · Waste +150 · Fine -66")
+		expect.equal(screen.Rows.Earnings:FindFirstChild("Detail", true).Text, "Distance +412 · Waste +150 · Fine -66")
 		screen.Gui:Destroy()
 	end)
 

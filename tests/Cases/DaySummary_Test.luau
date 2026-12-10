@@ -149,9 +149,9 @@ return function(t)
 	t.test("breakdownText shows energy always, waste and fine only when there were any", function()
 		expect.equal(
 			DaySummary.breakdownText({ Energy = 412, Sales = 150, Tasks = 0, Fine = 66, Total = 496 }),
-			"Energy +412 · Waste +150 · Fine -66"
+			"Distance +412 · Waste +150 · Fine -66"
 		)
-		expect.equal(DaySummary.breakdownText({ Energy = 380, Sales = 0, Tasks = 0, Fine = 0, Total = 380 }), "Energy +380")
+		expect.equal(DaySummary.breakdownText({ Energy = 380, Sales = 0, Tasks = 0, Fine = 0, Total = 380 }), "Distance +380")
 	end)
 
 	-- Money for optional day tasks (Economy.reward, summary field Bonus) is part of the day's earnings.
@@ -164,7 +164,7 @@ return function(t)
 	t.test("breakdownText shows the task bonus when there was any", function()
 		expect.equal(
 			DaySummary.breakdownText({ Energy = 400, Sales = 50, Tasks = 80, Fine = 100, Total = 430 }),
-			"Energy +400 · Waste +50 · Tasks +80 · Fine -100"
+			"Distance +400 · Waste +50 · Tasks +80 · Fine -100"
 		)
 	end)
 

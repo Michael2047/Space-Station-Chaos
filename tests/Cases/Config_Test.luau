@@ -123,11 +123,28 @@ return function(t)
 		expect.equal(cfg.VignetteStrength, nil) -- baked into the pictures (a UI vignette hid the clock)
 	end)
 
+	-- Our ship among the stars instead of the old game's power station at night and in the morning
+	-- (user, 2026-12-10): none of the station pictures is left.
+	t.test("end-of-cycle background: the old station pictures are gone", function()
+		local OLD = {
+			"rbxassetid://79597775177515", "rbxassetid://99151082198960", "rbxassetid://80302435518073",
+			"rbxassetid://83930429755024", "rbxassetid://100440547759317", "rbxassetid://128893492103472",
+			"rbxassetid://86675479059149", "rbxassetid://134619750514017",
+		}
+		local cfg = Config.DaySummary
+		for _, key in { "NightImages", "MorningImages" } do
+			for _, id in cfg[key] do
+				expect.falsy(table.find(OLD, id))
+			end
+		end
+		expect.falsy(table.find(cfg.MorningImages, cfg.NightImages[1])) -- two different pictures
+	end)
+
 	-- The 3D clock: a model in ReplicatedStorage, a still camera in front of it (no sway: user,
 	-- 2026-12-02).
 	t.test("end-of-day clock: model name and camera numbers", function()
 		local cfg = Config.DaySummary
-		expect.truthy(type(cfg.ClockModel) == "string" and cfg.ClockModel ~= "")
+		expect.equal(cfg.ClockModel, "CyclePorthole") -- the porthole replaced the sun-and-moon clock (user, 2026-12-10)
 		for _, key in { "CameraDistance", "CameraFov" } do
 			expect.truthy(type(cfg[key]) == "number" and cfg[key] > 0)
 		end
@@ -908,12 +925,48 @@ return function(t)
 		expect.equal(w.PowerMultiplierAtFull, 2)
 	end)
 
+	-- The Robux products must be this game's own (2026-12-10: the ids were still the old Nuclear Station
+	-- Chaos game's, so nothing could be bought here). Roblox's list for this game has each of them with the
+	-- name and the price the shop shows.
+	t.test("Robux products are this game's developer products, with the shop's names and prices", function()
+		local MarketplaceService = game:GetService("MarketplaceService")
+		local onRoblox: { [number]: any } = {}
+		local ok, err = pcall(function()
+			local pages = MarketplaceService:GetDeveloperProductsAsync()
+			while true do
+				for _, p in pages:GetCurrentPage() do
+					onRoblox[p.ProductId] = p
+				end
+				if pages.IsFinished then
+					break
+				end
+				pages:AdvanceToNextPageAsync()
+			end
+		end)
+		if not ok then
+			error("could not read the game's products: " .. tostring(err))
+		end
+		local wanted = {}
+		for _, p in Config.RobuxShop.Products do
+			table.insert(wanted, { Id = p.ProductId, Name = p.Name, Robux = p.Robux })
+		end
+		table.insert(wanted, { Id = Config.Death.ReviveProductId, Name = "Revive", Robux = Config.Death.ReviveRobux })
+		for _, w in wanted do
+			local p = onRoblox[w.Id]
+			if p == nil then
+				error(w.Name .. " (" .. tostring(w.Id) .. ") is not this game's product")
+			end
+			expect.equal(p.Name, w.Name)
+			expect.equal(p.PriceInRobux, w.Robux)
+		end
+	end)
+
 	-- Death and revive (user's choice, 2026-11-27): the dead watch until revived by Robux (25 R$,
 	-- themselves) or by a teammate with a defibrillator (1000 Power Money); everyone dead ends the round.
 	t.test("death and revive numbers", function()
 		local d = Config.Death
 		expect.equal(d.ReviveRobux, 25)
-		expect.equal(d.ReviveProductId, 3737103013) -- developer product "revive" (25 R$), created 2026-11-27
+		expect.truthy(d.ReviveProductId > 0) -- this game's product: checked in "Robux products are this game's developer products"
 		expect.equal(d.AllDeadSeconds, 15)
 		expect.truthy(d.DefibHoldSeconds > 0)
 		expect.truthy(d.DefibRange > 0)

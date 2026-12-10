@@ -1,12 +1,13 @@
 --!strict
--- The end-of-day screen (user's design, 2026-12-02). When the day ends (DayEvent "DayEnd") the
--- screen goes black and a big low-poly 3D clock pops up with "DAY N COMPLETE" above it
--- (ReplicatedStorage.DayClock in a ViewportFrame, a still camera): a disc behind a cover with a
--- 60-degree window. The window shows the night (moon, stars), the disc turns half a circle and the sun
--- comes up. Behind it all: our station at night, fading to the morning with the turn (dimmed, darker
--- edges). Then a station panel slides up over the clock's lower half (its top edge at the clock's
--- centre, the clock keeps its size) and its rows pop in one by one: mandatory tasks (tick / cross),
--- optional tasks (pips, n/total), the energy quota (bar, tick /
+-- The end-of-cycle screen (user's design, 2026-12-02; the space look, 2026-12-10). When the cycle ends
+-- (DayEvent "DayEnd") the screen goes black and a big low-poly 3D porthole pops up with "CYCLE N COMPLETE"
+-- above it (ReplicatedStorage.CyclePorthole in a ViewportFrame, a still camera; the code calls it the
+-- clock, after the old day clock it replaced): a disc of space behind a hull plate with a round window.
+-- The window shows Earth close by, the disc turns half a circle and a small, far Earth comes round: one
+-- more cycle away from home. Behind it all: our ship among the stars, its windows dark (the crew asleep),
+-- lighting up with the turn (dimmed, darker edges). Then a panel slides up over the porthole's lower
+-- half (its top edge at the porthole's centre, it keeps its size) and its rows pop in one by one:
+-- mandatory tasks (tick / cross), optional tasks (pips, n/total), the distance quota (bar, tick /
 -- cross), the MVP (avatar face in a circle; no row when playing alone) and the day's earnings with a
 -- breakdown. "DayStart" (the next morning) or "RoundOver" (the end-of-shift screen takes over) ends it:
 -- the clock and the panel go, then the black fades. No CanvasGroup: it blurred all the text.
@@ -44,7 +45,7 @@ local LOBBY_ANSWER_SECONDS = 15 -- BACK TO LOBBY pressed and still here after th
 local LABELS = {
 	Mandatory = "Mandatory tasks",
 	Optional = "Optional tasks",
-	Quota = "Energy quota",
+	Quota = "Distance quota",
 	Mvp = "MVP of the cycle",
 	Earnings = "Earnings",
 }
@@ -52,8 +53,8 @@ local LABELS = {
 export type Screen = {
 	Gui: ScreenGui,
 	Back: Frame,
-	NightTiles: { ImageLabel }, -- the background at night, 2 x 2 tiles
-	MorningTiles: { ImageLabel }, -- and in the morning, over it
+	NightTiles: { ImageLabel }, -- the background at "night" (the ship's windows dark), 2 x 2 tiles
+	MorningTiles: { ImageLabel }, -- and in the "morning" (windows lit), over it
 	Dim: Frame, -- darkens the background
 	Shown: NumberValue, -- 0 hidden .. 1 fully shown (tweened when the screen comes and goes)
 	Clock: Frame,
@@ -289,7 +290,7 @@ local function placeClock(template: Model, view: ViewportFrame): (Model?, { Base
 end
 
 -- Builds the hidden screen (one per player, kept for every evening). clockTemplate: the clock model
--- (ReplicatedStorage.DayClock); nil = no clock.
+-- (ReplicatedStorage.CyclePorthole); nil = no clock.
 function DaySummaryController.makeScreen(clockTemplate: Model?): Screen
 	local cfg = Config.DaySummary
 	local gui = Instance.new("ScreenGui")

@@ -31,7 +31,7 @@ end
 
 function DashboardServer.renderNoSignal(): string
 	return string.format(
-		'<b><font color="%s">NO SIGNAL</font></b>\n\nServer wiring is broken.\nFix the wires in the server room.',
+		'<b><font color="%s">NO SIGNAL</font></b>\n\nThe wiring is broken.\nFix the wires in Life Support.',
 		DashboardServer.COLORS.Danger
 	)
 end

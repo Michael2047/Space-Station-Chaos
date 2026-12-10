@@ -99,6 +99,14 @@ return function(t)
 		"station",
 		"%f[%w]night%f[%W]",
 		"tonight",
+		-- space names for the systems and things (user, 2026-12-10)
+		"server",
+		"ventilation",
+		"wooden",
+		"lake",
+		"%f[%w]sell%f[%W]",
+		"%f[%w]sold%f[%W]",
+		"sale pad",
 	}
 
 	local function oldWordIn(s: string): string?
@@ -164,6 +172,10 @@ return function(t)
 		expect.equal(oldWordIn("The engine is checked today"), nil) -- "today" is not "day"
 		expect.equal(oldWordIn("Welcome to Space Station Chaos"), nil) -- the game's title
 		expect.equal(oldWordIn("Fuel cells burn out"), nil)
+		expect.equal(oldWordIn("Fix server wiring"), "server")
+		expect.equal(oldWordIn("Sold Sealed waste box for 30"), "sold")
+		expect.equal(oldWordIn("Jettison sealed waste"), nil)
+		expect.equal(oldWordIn("Air recycler fixed by Bob"), nil)
 	end)
 
 	t.test("oldTexts: lists the lines of old player texts only", function()

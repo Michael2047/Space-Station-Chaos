@@ -71,7 +71,7 @@ function ServerRepairController.makeGui(count: number): Ui
 	local L = if GameWindow.onPhone() then LAYOUTS.Phone else LAYOUTS.Computer
 	local WINDOW, BUTTON, GAP, SCREEN_TOP = L.Window, L.Button, L.Gap, L.ScreenTop
 	local SCREEN = 3 * BUTTON + 4 * GAP
-	local panel = PanelKit.makeWindow({ GuiName = "ServerRepairGui", Size = WINDOW, Title = "Server repair", Tag = "RACK S-04" })
+	local panel = PanelKit.makeWindow({ GuiName = "ServerRepairGui", Size = WINDOW, Title = "Computer repair", Tag = "RACK S-04" })
 	local gui, window, close = panel.Gui, panel.Window, panel.Close
 
 	local margin = (WINDOW.X - 2 * SCREEN) / 3

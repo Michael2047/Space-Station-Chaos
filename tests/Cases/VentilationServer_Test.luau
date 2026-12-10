@@ -65,6 +65,6 @@ return function(t)
 
 	-- the ship (2026-12-10): the ventilation unit is in Life Support
 	t.test("cloggedText sends the crew to Life Support", function()
-		expect.equal(VentilationServer.cloggedText(), "VENTILATION CLOGGED! Radiation is rising, unclog it in Life Support")
+		expect.equal(VentilationServer.cloggedText(), "AIR RECYCLER CLOGGED! Radiation is rising, unclog it in Life Support")
 	end)
 end

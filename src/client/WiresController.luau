@@ -70,7 +70,7 @@ end
 function WiresController.makeGui(count: number): Ui
 	local L = if GameWindow.onPhone() then LAYOUTS.Phone else LAYOUTS.Computer
 	local WINDOW = L.Window
-	local panel = PanelKit.makeWindow({ GuiName = "WiresGui", Size = WINDOW, Title = "Server wiring", Tag = "PATCH P-12" })
+	local panel = PanelKit.makeWindow({ GuiName = "WiresGui", Size = WINDOW, Title = "Wiring panel", Tag = "PATCH P-12" })
 	local gui, window, close = panel.Gui, panel.Window, panel.Close
 
 	local area = Instance.new("Frame")

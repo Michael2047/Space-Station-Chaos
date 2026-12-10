@@ -154,10 +154,11 @@ return function(t)
 
 	-- Broken server wiring: the dashboard loses the reactor data and the check is blocked.
 
-	t.test("renderNoSignal tells the players to fix the servers", function()
+	t.test("renderNoSignal tells the players to fix the wiring in Life Support", function()
 		local text = DashboardServer.renderNoSignal()
 		expect.truthy(string.find(text, "NO SIGNAL", 1, true))
-		expect.truthy(string.find(text, "server", 1, true))
+		expect.truthy(string.find(text, "wiring", 1, true))
+		expect.truthy(string.find(text, "Life Support", 1, true))
 	end)
 
 	t.test("canCheck is false only while the servers are broken", function()

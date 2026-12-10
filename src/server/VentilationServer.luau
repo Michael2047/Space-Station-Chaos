@@ -87,7 +87,7 @@ function VentilationServer.start(day: DayApi, wear: WearServer.Api): Api?
 	local sessions: { [Player]: Session } = {}
 
 	local prompt = unit:FindFirstChildOfClass("ProximityPrompt") or Instance.new("ProximityPrompt")
-	prompt.ObjectText = "Ventilation"
+	prompt.ObjectText = "Air recycler"
 	prompt.ActionText = "Unclog"
 	prompt.MaxActivationDistance = cfg.UseRange
 	prompt.RequiresLineOfSight = false
@@ -127,7 +127,7 @@ function VentilationServer.start(day: DayApi, wear: WearServer.Api): Api?
 		if byPlayer then
 			-- the screen shows only the newest notice: the task's own notice first, ours last
 			day.completeTask(cfg.Task.Id, byPlayer)
-			notice:FireAllClients("Ventilation fixed by " .. byPlayer.DisplayName)
+			notice:FireAllClients("Air recycler fixed by " .. byPlayer.DisplayName)
 		end
 	end
 
@@ -221,7 +221,7 @@ end
 
 -- The alarm when the ventilation clogs: where to go (the unit is in Life Support).
 function VentilationServer.cloggedText(): string
-	return "VENTILATION CLOGGED! Radiation is rising, unclog it in Life Support"
+	return "AIR RECYCLER CLOGGED! Radiation is rising, unclog it in Life Support"
 end
 
 return VentilationServer

@@ -281,7 +281,7 @@ Config.Wires = table.freeze({
 	UseRange = 8, -- studs from the wire panel
 	Colors = table.freeze({ "Red", "Blue", "Yellow", "Green" }), -- one wire per color
 	-- added to the day's list when the wiring breaks (not a daily task); the first repair counts
-	Task = table.freeze({ Id = "FixServerWiring", Title = "Fix server wiring", Mandatory = false }),
+	Task = table.freeze({ Id = "FixServerWiring", Title = "Fix the wiring", Mandatory = false }),
 })
 
 -- Server repair (ServerRepairServer): when the servers wear out (Config.Wear "Servers") one random
@@ -298,7 +298,7 @@ Config.ServerRepair = table.freeze({
 	GapSeconds = 0.25, -- ...with this pause before the next
 	PressFlash = 0.2, -- seconds a pressed button on the right flashes
 	WrongSeconds = 0.8, -- seconds the right screen flashes red after a mistake, then the sequence replays
-	Task = table.freeze({ Id = "RepairServer", Title = "Repair the broken server", Mandatory = false }),
+	Task = table.freeze({ Id = "RepairServer", Title = "Repair the broken computer", Mandatory = false }),
 })
 
 -- Ventilation unit in the server room. It clogs when worn out (Config.Wear): the propeller stops and, until a player
@@ -317,7 +317,7 @@ Config.Ventilation = table.freeze({
 	ZoneName = "Building", -- Zone attribute of the building zones
 	FanSpinSpeed = 1.5, -- turns per second of the propeller on the map (looks only)
 	-- added to the day's list when the ventilation breaks (not a daily task); the first repair counts
-	Task = table.freeze({ Id = "FixVentilation", Title = "Unclog the ventilation", Mandatory = false }),
+	Task = table.freeze({ Id = "FixVentilation", Title = "Unclog the air recycler", Mandatory = false }),
 })
 
 -- Wear and tear: every system below wears out while the day runs (not at night) and breaks when
@@ -339,9 +339,9 @@ Config.Wear = table.freeze({
 	PanelUseRange = 8, -- studs from the basement diagnostics computer (E opens its window)
 	-- on the panel in this order. SecondsToFull: 0 -> 100 % on day 1 without upgrades.
 	Systems = table.freeze({
-		table.freeze({ Id = "Servers", Label = "Servers", SecondsToFull = 420 }), -- about a day
-		table.freeze({ Id = "Wiring", Label = "Server wiring", SecondsToFull = 840 }), -- about 2 days
-		table.freeze({ Id = "Ventilation", Label = "Ventilation", SecondsToFull = 420 }), -- about a day
+		table.freeze({ Id = "Servers", Label = "Computers", SecondsToFull = 420 }), -- about a day
+		table.freeze({ Id = "Wiring", Label = "Wiring", SecondsToFull = 840 }), -- about 2 days
+		table.freeze({ Id = "Ventilation", Label = "Air recycler", SecondsToFull = 420 }), -- about a day
 		table.freeze({ Id = "Power", Label = "Power grid", SecondsToFull = 1260 }), -- about 3 days
 	}),
 })
@@ -559,9 +559,9 @@ Config.Tutorial = table.freeze({
 			"Tag:TutorialWaste",
 			"Rooms.Recycling.Props.ConveyorLever",
 		}),
-		step("Sell", "Put the sealed box on the sale pad to sell it.", "Sold", "Rooms.Recycling.Props.SalePad", nil, "Rooms.Recycling.Props.SalePad"),
+		step("Sell", "Put the sealed box on the airlock pad to jettison it.", "Sold", "Rooms.Recycling.Props.SalePad", nil, "Rooms.Recycling.Props.SalePad"),
 		-- breakdowns (the training breaks them on purpose; one server-room step is enough)
-		step("Wiring", "The server wiring broke! Connect the wires at the wire panel in Life Support.", "Task:FixServerWiring", "Rooms.LifeSupport.Props.WirePanel", "BreakWiring", "Rooms.LifeSupport.Props.WirePanel"),
+		step("Wiring", "The wiring broke! Connect the wires at the wire panel in Life Support.", "Task:FixServerWiring", "Rooms.LifeSupport.Props.WirePanel", "BreakWiring", "Rooms.LifeSupport.Props.WirePanel"),
 		step("Blackout", "Blackout! In the power room press E on the blinking breaker, move the sliders until all three needles are green, then pull MAIN.", "BlackoutFixed", "Incident:Blackout", "Blackout", "Incident:Blackout"),
 		-- the end of the day
 		step("Sleep", "Training done! Go to bed", "DayEnd", "Rooms.CrewQuarters.Props.Bed1", "OpenBeds", "Rooms.CrewQuarters.Props.Bed1"),
@@ -1253,11 +1253,11 @@ Config.Items = table.freeze({
 		-- (SpawnItem markers place some every round: a contamination container in Decontamination, and a
 		-- wooden one (general waste) plus a contamination one (toxic waste) in the Garbage room.)
 		ContaminationContainer = table.freeze({ Label = "Contamination container", Heavy = true, Capacity = 6, Shielded = true }),
-		WoodenContainer = table.freeze({ Label = "Wooden container", Heavy = true, Capacity = 6 }),
+		WoodenContainer = table.freeze({ Label = "Cargo crate", Heavy = true, Capacity = 6 }),
 		-- HoldUpright: held standing up (not turned sideways like other items)
 		FireExtinguisher = table.freeze({ Label = "Fire extinguisher", Heavy = false, HoldUpright = true, Inventory = true }),
 		-- sealed boxes from the packaging machine (Config.Waste): closed, sold on the sale pad
-		SealedWoodenContainer = table.freeze({ Label = "Sealed waste box", Heavy = true }),
+		SealedWoodenContainer = table.freeze({ Label = "Sealed waste crate", Heavy = true }),
 		SealedContaminationContainer = table.freeze({ Label = "Sealed toxic container", Heavy = true }),
 		-- Opens: a short click (shorter than TapSeconds) opens it, holding carries it
 		DeliveryBox = table.freeze({ Label = "Delivery box", Heavy = false, Opens = true }),
@@ -1409,7 +1409,7 @@ Config.Shop = table.freeze({
 		table.freeze({ Id = "Juice", Section = "Food", Name = "Juice", Price = 10, Item = "Juice", Description = "Restores 5 HP." }),
 		table.freeze({ Id = "ReadyMeal", Section = "Food", Name = "Ready meal", Price = 25, Item = "ReadyMeal", Description = "Restores 15 HP, 30 HP heated in the microwave." }),
 		table.freeze({ Id = "ContaminationContainer", Section = "Tools", Name = "Contamination container", Price = 80, Item = "ContaminationContainer", Description = "Keeps radioactive items safe inside." }),
-		table.freeze({ Id = "WoodenContainer", Section = "Tools", Name = "Wooden container", Price = 40, Item = "WoodenContainer", Description = "A box for general waste." }),
+		table.freeze({ Id = "WoodenContainer", Section = "Tools", Name = "Cargo crate", Price = 40, Item = "WoodenContainer", Description = "A crate for general waste." }),
 		table.freeze({ Id = "FireExtinguisher", Section = "Tools", Name = "Fire extinguisher", Price = 50, Item = "FireExtinguisher", Description = "Puts out fires. Runs out after a while." }),
 		table.freeze({ Id = "Mop", Section = "Tools", Name = "Mop", Price = 30, Item = "Mop", Description = "Hold E on a puddle to mop it up. Cleans 5 puddles, then breaks." }),
 		table.freeze({ Id = "HazmatSuit", Section = "Tools", Name = "Hazmat suit", Price = 75, Item = "HazmatSuit", Description = "A new, clean suit. Protects from radiation and toxic puddles." }),
@@ -1452,11 +1452,11 @@ Config.RobuxShop = table.freeze({
 Config.Upgrades = table.freeze({
 	UseRange = 8, -- studs from the terminal
 	List = table.freeze({
-		table.freeze({ Id = "Cooling", Name = "Cooling system", Description = "+25 % lake-water cooling per level.", Prices = table.freeze({ 200, 400, 700 }) }),
+		table.freeze({ Id = "Cooling", Name = "Cooling system", Description = "+25 % radiator cooling per level.", Prices = table.freeze({ 200, 400, 700 }) }),
 		table.freeze({ Id = "Pressure", Name = "Pressure system", Description = "Pressure builds up 25 % slower per level.", Prices = table.freeze({ 200, 400, 700 }) }),
-		table.freeze({ Id = "Servers", Name = "Server racks", Description = "Servers wear out 25 % slower per level.", Prices = table.freeze({ 200, 400, 700 }), Wear = "Servers" }),
-		table.freeze({ Id = "Wiring", Name = "Server wiring", Description = "Wiring wears out 25 % slower per level.", Prices = table.freeze({ 200, 400, 700 }), Wear = "Wiring" }),
-		table.freeze({ Id = "Ventilation", Name = "Ventilation", Description = "Ventilation clogs 25 % slower per level.", Prices = table.freeze({ 200, 400, 700 }), Wear = "Ventilation" }),
+		table.freeze({ Id = "Servers", Name = "Ship computers", Description = "Computers wear out 25 % slower per level.", Prices = table.freeze({ 200, 400, 700 }), Wear = "Servers" }),
+		table.freeze({ Id = "Wiring", Name = "Wiring", Description = "Wiring wears out 25 % slower per level.", Prices = table.freeze({ 200, 400, 700 }), Wear = "Wiring" }),
+		table.freeze({ Id = "Ventilation", Name = "Air recycler", Description = "The air recycler clogs 25 % slower per level.", Prices = table.freeze({ 200, 400, 700 }), Wear = "Ventilation" }),
 		table.freeze({ Id = "Power", Name = "Power grid", Description = "The power grid wears out 25 % slower per level.", Prices = table.freeze({ 200, 400, 700 }), Wear = "Power" }),
 		table.freeze({ Id = "BackupGenerator", Name = "Backup generator", Description = "Keeps the cooling pumps at full power in a blackout.", Prices = table.freeze({ 500 }) }),
 	}),
@@ -1562,7 +1562,7 @@ Config.Tasks = table.freeze({
 	}),
 	OptionalPool = table.freeze({
 		optionalTask("Announcement", "Make an announcement"),
-		optionalTask("SellWaste", "Sell sealed waste"),
+		optionalTask("SellWaste", "Jettison sealed waste"),
 		optionalTask("MopPuddle", "Mop up a puddle"),
 		optionalTask("WaterPlants", "Water the plants"), -- Config.Fitness: FitnessServer
 		optionalTask("RunTreadmill", "Run on the treadmill"),

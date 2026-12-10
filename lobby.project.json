@@ -1,0 +1,51 @@
+{
+  "name": "Space Station Chaos Lobby",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Shared": {
+        "$path": "src/shared"
+      },
+      "Remotes": {
+        "$className": "Folder",
+        "LobbyEvent": {
+          "$className": "RemoteEvent"
+        }
+      }
+    },
+    "ServerScriptService": {
+      "Server": {
+        "$path": "src/lobby/server",
+        "RemoteGuard": {
+          "$path": "src/server/RemoteGuard.luau"
+        }
+      }
+    },
+    "StarterGui": {
+      "$properties": {
+        "ScreenOrientation": "LandscapeSensor"
+      }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "Client": {
+          "$path": "src/lobby/client",
+          "PanelKit": {
+            "$path": "src/client/PanelKit.luau"
+          },
+          "GameWindow": {
+            "$path": "src/client/GameWindow.luau"
+          },
+          "MusicController": {
+            "$path": "src/client/MusicController.luau"
+          }
+        }
+      }
+    },
+    "Workspace": {
+      "$properties": {
+        "FilteringEnabled": true
+      }
+    }
+  }
+}

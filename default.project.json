@@ -1,0 +1,158 @@
+{
+  "name": "Space Station Chaos",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Shared": {
+        "$path": "src/shared"
+      },
+      "Remotes": {
+        "$className": "Folder",
+        "SprintRequest": {
+          "$className": "RemoteEvent"
+        },
+        "CctvEvent": {
+          "$className": "RemoteEvent"
+        },
+        "Notice": {
+          "$className": "RemoteEvent"
+        },
+        "DayEvent": {
+          "$className": "RemoteEvent"
+        },
+        "BasementEvent": {
+          "$className": "RemoteEvent"
+        },
+        "WiresEvent": {
+          "$className": "RemoteEvent"
+        },
+        "ServerRepairEvent": {
+          "$className": "RemoteEvent"
+        },
+        "BreakerEvent": {
+          "$className": "RemoteEvent"
+        },
+        "VentilationEvent": {
+          "$className": "RemoteEvent"
+        },
+        "CarryEvent": {
+          "$className": "RemoteEvent"
+        },
+        "ShopEvent": {
+          "$className": "RemoteEvent"
+        },
+        "UpgradeEvent": {
+          "$className": "RemoteEvent"
+        },
+        "PowerEvent": {
+          "$className": "RemoteEvent"
+        },
+        "DeathEvent": {
+          "$className": "RemoteEvent"
+        },
+        "EffectEvent": {
+          "$className": "RemoteEvent"
+        },
+        "KitchenEvent": {
+          "$className": "RemoteEvent"
+        },
+        "LockerEvent": {
+          "$className": "RemoteEvent"
+        },
+        "CrewEvent": {
+          "$className": "RemoteEvent"
+        },
+        "CoolantEvent": {
+          "$className": "RemoteEvent"
+        },
+        "ReactorCheckEvent": {
+          "$className": "RemoteEvent"
+        },
+        "ShiftEvent": {
+          "$className": "RemoteEvent"
+        },
+        "TutorialEvent": {
+          "$className": "RemoteEvent"
+        },
+        "InventoryEvent": {
+          "$className": "RemoteEvent"
+        },
+        "FitnessEvent": {
+          "$className": "RemoteEvent"
+        },
+        "DartsEvent": {
+          "$className": "RemoteEvent"
+        },
+        "DiagnosticsEvent": {
+          "$className": "RemoteEvent"
+        },
+        "ReactorTerminalEvent": {
+          "$className": "RemoteEvent"
+        }
+      },
+      "FacilityState": {
+        "$className": "Folder"
+      },
+      "DayState": {
+        "$className": "Folder"
+      },
+      "CrewState": {
+        "$className": "Folder"
+      }
+    },
+    "ServerScriptService": {
+      "Server": {
+        "$path": "src/server"
+      }
+    },
+    "ServerStorage": {
+      "$ignoreUnknownInstances": true,
+      "UnitTest": {
+        "$path": "tests"
+      }
+    },
+    "StarterGui": {
+      "$properties": {
+        "ScreenOrientation": "LandscapeSensor"
+      }
+    },
+    "StarterPlayer": {
+      "$properties": {
+        "EnableMouseLockOption": false,
+        "CameraMode": "LockFirstPerson"
+      },
+      "StarterPlayerScripts": {
+        "Client": {
+          "$path": "src/client"
+        }
+      },
+      "StarterCharacterScripts": {
+        "$path": "src/character"
+      }
+    },
+    "Workspace": {
+      "$properties": {
+        "FilteringEnabled": true
+      }
+    },
+    "Lighting": {
+      "$properties": {
+        "Ambient": [
+          0,
+          0,
+          0
+        ],
+        "Brightness": 1,
+        "ExposureCompensation": -0.3,
+        "GlobalShadows": true,
+        "Outlines": false,
+        "Technology": "Future"
+      }
+    },
+    "SoundService": {
+      "$properties": {
+        "RespectFilteringEnabled": true
+      }
+    }
+  }
+}

@@ -1,0 +1,75 @@
+-- Tests for StarterPlayerScripts.Client.VentilationController: the clogged propeller window.
+return function(t)
+	local VentilationController = require(game:GetService("StarterPlayer").StarterPlayerScripts.Client.VentilationController)
+	local expect = t.expect
+
+	t.test("makeGui builds a hidden window with the propeller and pieces of trash", function()
+		local ui = VentilationController.makeGui(5)
+		expect.truthy(ui.Gui:IsA("ScreenGui"))
+		expect.falsy(ui.Gui.Enabled)
+		expect.truthy(ui.Fan:IsA("GuiObject"))
+		expect.equal(#ui.Pieces, 5)
+		expect.truthy(ui.Pieces[1]:IsA("GuiObject"))
+		expect.truthy(ui.Close:IsA("TextButton"))
+		ui.Gui:Destroy()
+	end)
+
+	-- first person locks the mouse; a visible Modal button frees it so the trash can be dragged
+	t.test("the open window frees the mouse (Modal close button)", function()
+		local ui = VentilationController.makeGui(5)
+		expect.truthy(ui.Close.Modal)
+		ui.Gui:Destroy()
+	end)
+
+	-- piecePosition: where a piece sits, from the center (screen Y grows down)
+	t.test("piecePosition at 0 degrees is to the right", function()
+		local p = VentilationController.piecePosition(0, 0.5, 100)
+		expect.near(p.X, 50)
+		expect.near(p.Y, 0)
+	end)
+
+	t.test("piecePosition at 90 degrees is below the center", function()
+		local p = VentilationController.piecePosition(90, 1, 100)
+		expect.near(p.X, 0, 1e-4)
+		expect.near(p.Y, 100)
+	end)
+
+	t.test("piecePosition at distance 0 is the center", function()
+		local p = VentilationController.piecePosition(123, 0, 100)
+		expect.near(p.Magnitude, 0, 1e-4)
+	end)
+
+	-- isFanRunning: the propeller on the map stops only when clogged (a blackout does not stop it)
+	t.test("isFanRunning stops only for a clogged ventilation", function()
+		local facility = Instance.new("Folder")
+		expect.truthy(VentilationController.isFanRunning(facility))
+		facility:SetAttribute("Blackout", true)
+		expect.truthy(VentilationController.isFanRunning(facility))
+		facility:SetAttribute("VentilationMalfunction", true)
+		expect.falsy(VentilationController.isFanRunning(facility))
+		facility:SetAttribute("Blackout", false)
+		expect.falsy(VentilationController.isFanRunning(facility))
+		facility:Destroy()
+	end)
+
+	-- isPulledOut: a piece dropped outside the propeller's circle is out
+	t.test("isPulledOut is true only outside the circle", function()
+		local center = Vector2.new(200, 200)
+		expect.falsy(VentilationController.isPulledOut(Vector2.new(200, 200), center, 100))
+		expect.falsy(VentilationController.isPulledOut(Vector2.new(290, 200), center, 100))
+		expect.truthy(VentilationController.isPulledOut(Vector2.new(310, 200), center, 100))
+		expect.truthy(VentilationController.isPulledOut(Vector2.new(200, 50), center, 100))
+	end)
+
+	t.test("the window has the station panel look (PanelKit)", function()
+		local Palette = require(game:GetService("ReplicatedStorage").Shared.Palette)
+		local ui = VentilationController.makeGui(4)
+		local window = ui.Close.Parent :: Frame
+		expect.equal(ui.Gui.Name, "VentilationGui")
+		expect.equal(window.BackgroundColor3, Palette.Graphite)
+		expect.truthy(window:FindFirstChild("HazardStripe") ~= nil)
+		expect.equal(ui.Close.BackgroundColor3, Palette.AlarmRed)
+		expect.truthy(ui.Close.Modal)
+		ui.Gui:Destroy()
+	end)
+end

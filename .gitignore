@@ -1,0 +1,13 @@
+# Project place file
+/Space Station Chaos.rbxlx
+
+# Roblox Studio lock files
+/*.rbxlx.lock
+/*.rbxl.lock
+
+sourcemap.json
+
+# Blender caches
+*.blend1
+__pycache__/
+*.pyc

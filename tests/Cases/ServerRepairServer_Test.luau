@@ -40,7 +40,7 @@ return function(t)
 		local server = part("Server1")
 		local prompt = ServerRepairServer.makePrompt(server, cfg)
 		expect.equal(prompt.Parent, server)
-		expect.equal(prompt.ActionText, "Repair server")
+		expect.equal(prompt.ActionText, "Repair computer")
 		expect.equal(prompt.MaxActivationDistance, cfg.UseRange)
 		expect.falsy(prompt.Enabled)
 		expect.equal(ServerRepairServer.makePrompt(server, cfg), prompt)
@@ -66,7 +66,7 @@ return function(t)
 
 	-- the ship (2026-12-10): the server racks are in Life Support
 	t.test("downText names the server and Life Support", function()
-		expect.equal(ServerRepairServer.downText(3), "SERVER 3 DOWN! Repair it in Life Support")
-		expect.equal(ServerRepairServer.downText(nil), "SERVER DOWN! Repair it in Life Support")
+		expect.equal(ServerRepairServer.downText(3), "COMPUTER 3 DOWN! Repair it in Life Support")
+		expect.equal(ServerRepairServer.downText(nil), "COMPUTER DOWN! Repair it in Life Support")
 	end)
 end

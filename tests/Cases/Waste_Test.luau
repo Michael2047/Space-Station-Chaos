@@ -149,7 +149,7 @@ return function(t)
 	-- sellText: what everybody reads when a sealed box is sold
 
 	t.test("sellText names the box and the price", function()
-		expect.equal(Waste.sellText("Sealed waste box", 30), "Sold Sealed waste box for 30")
+		expect.equal(Waste.sellText("Sealed waste crate", 30), "Jettisoned Sealed waste crate for 30")
 	end)
 
 	t.test("sellText explains a worthless box", function()

@@ -72,7 +72,7 @@ function VentilationController.makeGui(count: number): Ui
 	local L = if GameWindow.onPhone() then LAYOUTS.Phone else LAYOUTS.Computer
 	local WINDOW, FAN_SIZE = L.Window, L.Fan
 	-- PanelKit's FitScale shrinks it to fit a small screen
-	local panel = PanelKit.makeWindow({ GuiName = "VentilationGui", Size = WINDOW, Title = "Ventilation unit", Tag = "VENT AHU-2" })
+	local panel = PanelKit.makeWindow({ GuiName = "VentilationGui", Size = WINDOW, Title = "Air recycler", Tag = "VENT AHU-2" })
 	local gui, window, close = panel.Gui, panel.Window, panel.Close
 
 	-- the propeller: a dark disc with blades and a hub

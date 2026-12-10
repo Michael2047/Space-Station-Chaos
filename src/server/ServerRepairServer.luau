@@ -71,8 +71,8 @@ function ServerRepairServer.makePrompt(server: BasePart, cfg: any): ProximityPro
 	end
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name = "RepairPrompt"
-	prompt.ObjectText = "Server"
-	prompt.ActionText = "Repair server"
+	prompt.ObjectText = "Computer"
+	prompt.ActionText = "Repair computer"
 	prompt.MaxActivationDistance = cfg.UseRange
 	prompt.RequiresLineOfSight = false
 	prompt.Enabled = false
@@ -162,7 +162,7 @@ function ServerRepairServer.start(day: DayApi, wear: WearServer.Api)
 		if byPlayer then
 			-- the screen shows only the newest notice: the task's own notice first, ours last
 			day.completeTask(cfg.Task.Id, byPlayer)
-			notice:FireAllClients("Server " .. index .. " repaired by " .. byPlayer.DisplayName)
+			notice:FireAllClients("Computer " .. index .. " repaired by " .. byPlayer.DisplayName)
 		end
 	end
 
@@ -251,7 +251,7 @@ end
 
 -- The alarm when a rack goes down: which one and where (the racks are in Life Support).
 function ServerRepairServer.downText(index: number?): string
-	local name = if type(index) == "number" then "SERVER " .. index else "SERVER"
+	local name = if type(index) == "number" then "COMPUTER " .. index else "COMPUTER"
 	return name .. " DOWN! Repair it in Life Support"
 end
 

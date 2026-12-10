@@ -99,7 +99,7 @@ end
 
 function Waste.sellText(label: string, worth: number): string
 	if worth > 0 then
-		return string.format("Sold %s for %d", label, worth)
+		return string.format("Jettisoned %s for %d", label, worth)
 	end
 	return label .. " was worth nothing: wrong or no waste inside"
 end

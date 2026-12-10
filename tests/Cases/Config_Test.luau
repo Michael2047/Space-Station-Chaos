@@ -596,6 +596,41 @@ return function(t)
 		expect.equal(products.TeamMoney1500.Name, "+1500 Credits")
 	end)
 
+	-- space names for the systems and things (user, 2026-12-10); the ids stay
+	t.test("systems, items and upgrades have ship names", function()
+		local wear = {}
+		for _, s in Config.Wear.Systems do
+			wear[s.Id] = s.Label
+		end
+		expect.equal(wear.Servers, "Computers")
+		expect.equal(wear.Wiring, "Wiring")
+		expect.equal(wear.Ventilation, "Air recycler")
+		expect.equal(wear.Power, "Power grid")
+		expect.equal(Config.Items.Kinds.WoodenContainer.Label, "Cargo crate")
+		expect.equal(Config.Items.Kinds.SealedWoodenContainer.Label, "Sealed waste crate")
+		local shop = {}
+		for _, entry in Config.Shop.Catalog do
+			shop[entry.Id] = entry
+		end
+		expect.equal(shop.WoodenContainer.Name, "Cargo crate")
+		local upgrades = {}
+		for _, u in Config.Upgrades.List do
+			upgrades[u.Id] = u
+		end
+		expect.equal(upgrades.Servers.Name, "Ship computers")
+		expect.equal(upgrades.Wiring.Name, "Wiring")
+		expect.equal(upgrades.Ventilation.Name, "Air recycler")
+		expect.equal(upgrades.Cooling.Description, "+25 % radiator cooling per level.")
+		expect.equal(Config.ServerRepair.Task.Title, "Repair the broken computer")
+		expect.equal(Config.Wires.Task.Title, "Fix the wiring")
+		expect.equal(Config.Ventilation.Task.Title, "Unclog the air recycler")
+		local optional = {}
+		for _, def in Config.Tasks.OptionalPool do
+			optional[def.Id] = def.Title
+		end
+		expect.equal(optional.SellWaste, "Jettison sealed waste")
+	end)
+
 	t.test("task titles name the engine and fuel cells", function()
 		local titles = {}
 		for _, list in { Config.Tasks.Fixed, Config.Tasks.MandatoryPool } do
@@ -1293,7 +1328,7 @@ return function(t)
 		end
 		expect.truthy(ids.Servers ~= nil)
 		expect.truthy(ids.Wiring ~= nil)
-		expect.equal(ids.Wiring.Label, "Server wiring")
+		expect.equal(ids.Wiring.Label, "Wiring")
 	end)
 
 	t.test("the minimap points to the broken server and to the wire panel", function()

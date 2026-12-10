@@ -71,7 +71,7 @@ function WiresServer.start(day: DayApi, wear: WearServer.Api): { breakWiring: ()
 	local sessions: { [Player]: Session } = {}
 
 	local prompt = wirePanel:FindFirstChildOfClass("ProximityPrompt") or Instance.new("ProximityPrompt")
-	prompt.ObjectText = "Server wiring"
+	prompt.ObjectText = "Wiring"
 	prompt.ActionText = "Fix wiring"
 	prompt.MaxActivationDistance = cfg.UseRange
 	prompt.RequiresLineOfSight = false
@@ -111,7 +111,7 @@ function WiresServer.start(day: DayApi, wear: WearServer.Api): { breakWiring: ()
 		if byPlayer then
 			-- the screen shows only the newest notice: the task's own notice first, ours last
 			day.completeTask(cfg.Task.Id, byPlayer)
-			notice:FireAllClients("Server wiring fixed by " .. byPlayer.DisplayName)
+			notice:FireAllClients("Wiring fixed by " .. byPlayer.DisplayName)
 		end
 	end
 

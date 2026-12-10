@@ -181,7 +181,7 @@ function ReactorCheckServer.start(day: DayApi, reactor: ReactorApi)
 			return
 		end
 		if not DashboardServer.canCheck(facility:GetAttributes()) then
-			notice:FireClient(player, "No signal: fix the server wiring first")
+			notice:FireClient(player, "No signal: fix the wiring first")
 			return
 		end
 		local state = ReactorCheckServer.checkState(day.isRunning(), checked)

@@ -1545,6 +1545,16 @@ return function(t)
 		expect.equal(Config.Minimap.Levels[2].Name, "Engineering")
 	end)
 
+	-- the ship 1.5x (user, 2026-12-10): the engine room is 39 studs from its ceiling lamps to the pit
+	-- floor, the engineering deck 24; their lamps must reach the floor. Main deck lamps keep their own range.
+	t.test("lamp ranges reach the floors of the ship's tall rooms", function()
+		local zones = Config.Lighting.Zones
+		expect.truthy(zones.Reactor.Range >= 40 and zones.Reactor.Range <= 60) -- PointLight range is at most 60
+		expect.truthy(zones.Basement.Range >= 26 and zones.Basement.Range <= 60)
+		expect.equal(zones.Industrial.Range, nil)
+		expect.equal(zones.Living.Range, nil)
+	end)
+
 	t.test("map paths name the ship's bridge, not the old control room", function()
 		local targets = Config.Minimap.TaskTargets
 		expect.equal(targets.CheckReactor, "Bridge.ReactorMonitor")

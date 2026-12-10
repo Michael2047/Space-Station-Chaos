@@ -333,17 +333,18 @@ return function(t)
 		expect.equal(#PuddleSpots.Spots, 6)
 	end)
 
-	-- the ship's decks (2026-12-10): main deck floor top y 1, the engine pit -11, the engineering deck -28
+	-- the ship's decks (1.5x, 2026-12-10): main deck floor top y 1, the engine pit -17, the engineering
+	-- deck -42; the hull from x -192 (nose) to 114 (stern), z -40.5 .. 40.5
 	t.test("PuddleSpots: every spot lies on a ship deck, inside the hull", function()
 		local PuddleSpots = require(game:GetService("ReplicatedStorage").Shared.PuddleSpots)
 		for _, spot in PuddleSpots.Spots do
 			local y = spot.Position.Y
-			expect.truthy(y == 1 or y == -11 or y == -28)
-			expect.truthy(spot.Position.X > -128 and spot.Position.X < 76)
-			expect.truthy(math.abs(spot.Position.Z) < 27)
+			expect.truthy(y == 1 or y == -17 or y == -42)
+			expect.truthy(spot.Position.X > -192 and spot.Position.X < 114)
+			expect.truthy(math.abs(spot.Position.Z) < 40.5)
 		end
-		local mop = PuddleSpots.MopStart.Position -- on the toilet floor (x -104 .. -80, z 5 .. 27)
-		expect.truthy(mop.X > -104 and mop.X < -80 and mop.Z > 5 and mop.Z < 27)
+		local mop = PuddleSpots.MopStart.Position -- on the toilet floor (x -156 .. -120, z 7.5 .. 40.5)
+		expect.truthy(mop.X > -156 and mop.X < -120 and mop.Z > 7.5 and mop.Z < 40.5)
 		expect.truthy(mop.Y > 1 and mop.Y < 2)
 	end)
 end

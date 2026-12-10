@@ -72,14 +72,16 @@ return function(t)
 		expect.near(hi, 1)
 	end)
 
-	-- levels: the main floor (with the reactor pit) and the basement
+	-- levels: the main deck (with the engine pit) and the engineering deck. The ship 1.5x (user,
+	-- 2026-12-10): main floor y 1 (ceiling 22), the engine pit floor -17, the engineering deck -42
+	-- (its ceiling, the pit floor's underside, -18)
 
-	t.test("levelForY: up top is the main level, deep down the basement", function()
+	t.test("levelForY: up top is the main level, deep down the engineering deck", function()
 		expect.equal(cfg.Levels[1].Name, "Main")
 		expect.equal(Minimap.levelForY(3, cfg.Levels), 1)
-		expect.equal(Minimap.levelForY(-8, cfg.Levels), 1) -- the reactor pit floor
-		expect.equal(Minimap.levelForY(-25, cfg.Levels), 2)
-		expect.equal(Minimap.levelForY(-14.5, cfg.Levels), 2) -- the COOLING CCTV camera under the basement ceiling
+		expect.equal(Minimap.levelForY(-14, cfg.Levels), 1) -- standing on the engine pit floor
+		expect.equal(Minimap.levelForY(-38, cfg.Levels), 2)
+		expect.equal(Minimap.levelForY(-19.5, cfg.Levels), 2) -- a CCTV camera under the engineering deck's ceiling
 		expect.equal(Minimap.levelForY(0 / 0, cfg.Levels), 1)
 	end)
 
@@ -95,20 +97,20 @@ return function(t)
 
 	t.test("a wall is on a level when it crosses the level's chest height", function()
 		local main = cfg.Levels[1]
-		expect.truthy(Minimap.wallOnLevel(-0.1, 17, main))
-		expect.truthy(Minimap.wallOnLevel(-11, 32, main)) -- reactor hall wall
-		expect.falsy(Minimap.wallOnLevel(-28, -12, main)) -- basement wall
-		expect.falsy(Minimap.wallOnLevel(-28, 0, main)) -- basement stair shaft wall
-		expect.truthy(Minimap.wallOnLevel(-28, -12, cfg.Levels[2]))
+		expect.truthy(Minimap.wallOnLevel(1, 22, main))
+		expect.truthy(Minimap.wallOnLevel(-17, 22, main)) -- engine room wall
+		expect.falsy(Minimap.wallOnLevel(-42, -18, main)) -- engineering deck wall
+		expect.truthy(Minimap.wallOnLevel(-42, -18, cfg.Levels[2]))
 	end)
 
 	t.test("a floor is on a level when its top is in the level's floor heights", function()
 		local main = cfg.Levels[1]
 		expect.truthy(Minimap.floorOnLevel(1, main))
-		expect.truthy(Minimap.floorOnLevel(-11, main)) -- reactor pit floor
-		expect.falsy(Minimap.floorOnLevel(-12, main)) -- the basement ceiling under the pit
-		expect.falsy(Minimap.floorOnLevel(-28, main))
-		expect.truthy(Minimap.floorOnLevel(-28, cfg.Levels[2]))
+		expect.truthy(Minimap.floorOnLevel(-17, main)) -- engine pit floor
+		expect.falsy(Minimap.floorOnLevel(-18, main)) -- the engineering deck's ceiling under the pit
+		expect.falsy(Minimap.floorOnLevel(22, main)) -- a ceiling's underside
+		expect.falsy(Minimap.floorOnLevel(-42, main))
+		expect.truthy(Minimap.floorOnLevel(-42, cfg.Levels[2]))
 	end)
 
 	-- turning the map

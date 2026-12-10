@@ -192,10 +192,10 @@ return function(t)
 		local sign = workspace.Ship.Decor.PropModels:FindFirstChild("ShowerGuideSign")
 		expect.truthy(sign ~= nil)
 		local cf, size = sign:GetBoundingBox()
-		-- the ship (2026-12-10): inside the room (wall faces at x 12.5 .. 31.5), beside the engine room
-		-- door (z -3 .. 3), between the shower rows on the north and south walls
-		expect.truthy(cf.X > 26 and cf.X < 31.5 and math.abs(cf.Z) > 3.5 and math.abs(cf.Z) < 14)
-		expect.truthy(cf.X + size.Z / 2 <= 31.5 + 1e-3) -- not sunk into the wall
+		-- the ship (1.5x, 2026-12-10): inside the room (wall faces at x 18.5 .. 47.5), beside the engine
+		-- room door (z -4.5 .. 4.5), between the shower rows on the north and south walls
+		expect.truthy(cf.X > 41 and cf.X < 47.5 and math.abs(cf.Z) > 5 and math.abs(cf.Z) < 21)
+		expect.truthy(cf.X + size.Z / 2 <= 47.5 + 1e-3) -- not sunk into the wall
 		expect.near(cf.LookVector.X, -1, 1e-3) -- its picture faces the corridor door
 		expect.truthy(cf.Y - size.Y / 2 > 6) -- above the green wall stripe
 	end)

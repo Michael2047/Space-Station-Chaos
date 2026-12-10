@@ -1,17 +1,18 @@
 --!strict
--- The game-over scene behind the end-of-shift screen (user's storyboard, 2026-12-02). On DayEvent
--- "RoundOver" this client copies ReplicatedStorage.GameOverSet (the Blender stage: our station whole
--- and in ruins, the land, the mountains) to Config.GameOver.StageOrigin, far from the map, and flies
--- its camera over it (timeline: Shared.GameOverScene).
--- Meltdown: a close-up with blinking red lights and the siren; the reactor blows up (white flash,
--- shake, shockwave rings, flying debris, a mushroom cloud cooling from fire to smoke, the station turns
--- into ruins) while the camera pulls back; at the wide shot the stats appear (ShiftController); then a
--- loop: the ruins burn, smoke rises and drifts, the cloud breathes, the camera circles.
--- Bankrupt: the station is closed (GameOverScene closing): the camera at the gate, the window groups go
--- dark one by one, the chimney stops smoking, the warning lights go out, the CLOSED sign and the chain
--- with the padlock drop onto the gate, then the same pull-back and circle.
--- Everyone dead: the same flight over the whole station, its lights blinking.
--- Meanwhile the other screens (HUD, minimap...) are hidden; "DayStart" (the new shift) puts back the
+-- The game-over scene behind the end-of-mission screen (user's picks, 2026-12-10). On DayEvent
+-- "RoundOver" this client copies ReplicatedStorage.GameOverSet (the Blender stage: the old ship whole
+-- and in two halves, the mission-control tug, Earth far behind) to Config.GameOver.StageOrigin, far from
+-- the map, and flies its camera round it (timeline: Shared.GameOverScene).
+-- Meltdown: a close-up with blinking red lights and the siren; the engine blows up (white flash, shake,
+-- shockwave rings, a fireball that fades fast, debris) and the ship breaks in two while the camera
+-- pulls back; at the wide shot the stats appear (ShiftController); then a loop: the halves and the
+-- debris drift and spin, small fires on the broken ends throw sparks, the camera circles.
+-- Bankrupt: towed home (GameOverScene closing): the window groups go dark one by one, the engine glow
+-- dies, the red lights go out, the tug flies in from Earth, the cable goes on, the tug tows the ship
+-- toward Earth and the camera watches them go.
+-- OutOfFuel: the engine sputters and dies, the windows turn red, the dead ship drifts away and rolls.
+-- Everyone dead: the same flight round the whole ship, its lights blinking.
+-- Meanwhile the other screens (HUD, minimap...) are hidden; "DayStart" (the new mission) puts back the
 -- camera and the screens and removes the stage. Only looks: the server decides everything.
 
 local Players = game:GetService("Players")
@@ -25,19 +26,19 @@ local Palette = require(ReplicatedStorage.Shared.Palette)
 
 local GameOverController = {}
 
-local WINDOWS = { "GlowWindows1", "GlowWindows2", "GlowWindows3", "GlowWindows4", "GlowWindows" } -- "GlowWindows": the old set
-local WHOLE = { "Station", "StationOutline", "GlowBeacons", "Gate", "GateOutline", table.unpack(WINDOWS) }
-local CLOSING = { "ClosedSign", "Chain", "Padlock" } -- each with its "<name>Outline"
+local WINDOWS = { "GlowWindows1", "GlowWindows2", "GlowWindows3", "GlowWindows4" }
+-- the whole ship: moves as one (the drift, the towing), gone at the blast
+local SHIP = { "Ship", "ShipOutline", "GlowBeacons", "GlowEngine", table.unpack(WINDOWS) }
+local FRONT_HALF = { "FrontHalf", "FrontHalfOutline" }
+local BACK_HALF = { "BackHalf", "BackHalfOutline" }
+local TUG = { "Tug", "TugOutline", "GlowTug" }
+local CABLE = { "Cable" }
 local DARK_WINDOW = Palette.Outline
-local RUINS = { "Ruins", "RuinsOutline", "Scorch" }
-local SCORCH = Color3.fromHex("22262E")
 local HOT = Palette.HazardYellow
 local WARM = Palette.RustOrange
-local SMOKE_DARK = Color3.fromHex("3A3F48")
-local SMOKE_LIGHT = Color3.fromHex("8E929A")
-local CLOUD_COOL = Color3.fromHex("CFC6B4") -- the mushroom cloud once cooled (warm grey, like the storyboard)
+local ENGINE_BLUE = Color3.fromHex("6FE6FF") -- Core Glow
 local RENDER_NAME = "GameOverCamera"
-local KEEP_SHOWN = { ShiftGui = true, GameOverFlash = true, BankruptGui = true } -- the bail-out window over the gate
+local KEEP_SHOWN = { ShiftGui = true, GameOverFlash = true, BankruptGui = true } -- the bail-out window over the ship
 
 function GameOverController.keepShown(): { [string]: boolean }
 	return table.clone(KEEP_SHOWN)
@@ -46,6 +47,8 @@ end
 export type Stage = {
 	Model: Model,
 	Origin: CFrame,
+	Scale: number,
+	Rest: { [BasePart]: CFrame }, -- each part's place relative to Origin (world studs), for placeGroup
 	Puff: BasePart?, -- templates the effects copy (kept out of the world)
 	Ring: BasePart?,
 }
@@ -58,13 +61,14 @@ end
 -- Copies the stage and places it with its Origin part at `origin`, level and unturned, whatever pose
 -- the model was saved in, shrunk by `scale` about the Origin (Config.GameOver.StageScale: far small
 -- parts are not drawn at lower graphics quality, so the camera must stay close). Everything is
--- anchored and touches nothing; the ruins wait hidden.
+-- anchored and touches nothing; the halves, the tug and the cable wait hidden.
 function GameOverController.makeStage(template: Model, origin: CFrame, scale: number?): Stage
 	local s = scale or 1
 	local copy = template:Clone()
 	local anchor = copy:FindFirstChild("Origin")
 	local from = if anchor and anchor:IsA("BasePart") then anchor.CFrame else copy:GetPivot()
 	local move = origin * from:Inverse()
+	local rest: { [BasePart]: CFrame } = {}
 	for _, p in copy:GetDescendants() do
 		if p:IsA("BasePart") then
 			local placed = move * p.CFrame
@@ -75,12 +79,13 @@ function GameOverController.makeStage(template: Model, origin: CFrame, scale: nu
 			p.CanCollide = false
 			p.CanQuery = false
 			p.CanTouch = false
+			rest[p] = origin:ToObjectSpace(p.CFrame)
 		end
 	end
 	if anchor and anchor:IsA("BasePart") then
 		anchor.Transparency = 1
 	end
-	local stage: Stage = { Model = copy, Origin = origin, Puff = nil, Ring = nil }
+	local stage: Stage = { Model = copy, Origin = origin, Scale = s, Rest = rest, Puff = nil, Ring = nil }
 	-- the effect templates leave the world; the effects copy them
 	local function takeOut(name: string): BasePart?
 		local p = part(stage, name)
@@ -94,48 +99,35 @@ function GameOverController.makeStage(template: Model, origin: CFrame, scale: nu
 	end
 	stage.Puff = takeOut("Puff")
 	stage.Ring = takeOut("Ring")
-	local beacons = part(stage, "GlowBeacons")
-	if beacons then
-		beacons.Material = Enum.Material.Neon
-		beacons.Color = Palette.AlarmRed
+	-- Earth: far parts are not drawn (~1000 studs away), a BillboardGui is; it stays behind nearer things
+	local earth = part(stage, "Earth")
+	if earth then
+		earth.Transparency = 1
+		local board = Instance.new("BillboardGui")
+		board.Name = "EarthPicture"
+		board.Adornee = earth
+		board.AlwaysOnTop = false
+		board.LightInfluence = 0
+		board.Size = UDim2.new(earth.Size.X, 0, earth.Size.X, 0) -- studs: as big as the mesh
+		local picture = Instance.new("ImageLabel")
+		picture.Size = UDim2.fromScale(1, 1)
+		picture.BackgroundTransparency = 1
+		picture.Image = Config.GameOver.EarthImageId
+		picture.Parent = board
+		board.Parent = earth
+	end
+	for name, color in { GlowBeacons = Palette.AlarmRed, GlowEngine = ENGINE_BLUE, GlowTug = Palette.HazardYellow } do
+		local p = part(stage, name)
+		if p then
+			p.Material = Enum.Material.Neon
+			p.Color = color
+			p.CastShadow = false
+		end
 	end
 	GameOverController.setWindowsLit(stage, #WINDOWS)
-	-- the closing pieces wait hidden; the sign gets its CLOSED text
-	local sign = part(stage, "ClosedSign")
-	if sign then
-		local gui = Instance.new("SurfaceGui")
-		gui.Name = "ClosedText"
-		gui.Face = Enum.NormalId.Front
-		gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-		gui.PixelsPerStud = 40
-		gui.LightInfluence = 0
-		gui.Enabled = false
-		local text = Instance.new("TextLabel")
-		text.Size = UDim2.fromScale(1, 1)
-		text.BackgroundTransparency = 1
-		text.Text = "CLOSED"
-		text.TextScaled = true
-		text.FontFace = Font.fromName("Sarpanch", Enum.FontWeight.Bold)
-		text.TextColor3 = Palette.PaperCream
-		local stroke = Instance.new("UIStroke")
-		stroke.Color = Palette.Outline
-		stroke.Thickness = 3
-		stroke.Parent = text
-		local pad = Instance.new("UIPadding")
-		pad.PaddingTop, pad.PaddingBottom = UDim.new(0.12, 0), UDim.new(0.12, 0)
-		pad.PaddingLeft, pad.PaddingRight = UDim.new(0.06, 0), UDim.new(0.06, 0)
-		pad.Parent = text
-		text.Parent = gui
-		gui.Parent = sign
-	end
-	for _, name in CLOSING do
-		GameOverController.showPiece(stage, name, false)
-	end
-	local scorch = part(stage, "Scorch")
-	if scorch then
-		scorch.Color = SCORCH
-	end
-	GameOverController.setRuined(stage, false)
+	GameOverController.setBroken(stage, false)
+	GameOverController.showGroup(stage, TUG, false)
+	GameOverController.showGroup(stage, CABLE, false)
 	return stage
 end
 
@@ -148,46 +140,64 @@ function GameOverController.windowCount(stage: Stage): number
 	return n
 end
 
--- Groups 1..lit glow yellow, the others are dark glass (the closing station). The old one-piece
--- "GlowWindows" glows while anything is lit.
-function GameOverController.setWindowsLit(stage: Stage, lit: number)
+-- Groups 1..lit glow (yellow, or red: the emergency light out of fuel), the others are dark glass.
+function GameOverController.setWindowsLit(stage: Stage, lit: number, red: boolean?)
 	for i, name in WINDOWS do
 		local p = part(stage, name)
 		if p then
-			local on = if name == "GlowWindows" then lit > 0 else i <= lit
+			local on = i <= lit
 			p.Material = if on then Enum.Material.Neon else Enum.Material.SmoothPlastic
-			p.Color = if on then Palette.HazardYellow else DARK_WINDOW
+			p.Color = if not on then DARK_WINDOW elseif red then Palette.AlarmRed else Palette.HazardYellow
 		end
 	end
 end
 
--- A closing piece (ClosedSign, Chain, Padlock) and its outline shown or hidden; the sign's text with it.
-function GameOverController.showPiece(stage: Stage, name: string, shown: boolean)
-	for _, n in { name, name .. "Outline" } do
-		local p = part(stage, n)
+-- The named parts shown or hidden (missing names are skipped).
+function GameOverController.showGroup(stage: Stage, names: { string }, shown: boolean)
+	for _, name in names do
+		local p = part(stage, name)
 		if p then
 			p.Transparency = if shown then 0 else 1
-			local gui = p:FindFirstChildOfClass("SurfaceGui")
-			if gui then
-				gui.Enabled = shown
-			end
 		end
 	end
 end
 
--- The whole station or its ruins.
-function GameOverController.setRuined(stage: Stage, ruined: boolean)
-	for _, name in WHOLE do
+-- The whole ship or its two halves.
+function GameOverController.setBroken(stage: Stage, broken: boolean)
+	GameOverController.showGroup(stage, SHIP, not broken)
+	GameOverController.showGroup(stage, FRONT_HALF, broken)
+	GameOverController.showGroup(stage, BACK_HALF, broken)
+end
+
+-- Puts the named parts at `pose` (stage studs, full size, about the Origin) in front of their resting
+-- places: identity = where they were built.
+function GameOverController.placeGroup(stage: Stage, names: { string }, pose: CFrame)
+	local moved = CFrame.new(pose.Position * stage.Scale) * pose.Rotation
+	for _, name in names do
 		local p = part(stage, name)
-		if p then
-			p.Transparency = if ruined then 1 else 0
+		local rest = p and stage.Rest[p]
+		if p and rest then
+			p.CFrame = stage.Origin * moved * rest
 		end
 	end
-	for _, name in RUINS do
-		local p = part(stage, name)
-		if p then
-			p.Transparency = if ruined then 0 else 1
-		end
+end
+
+-- How see-through Earth's picture is (0 = clear, 1 = gone): it hides in the blast's glare, because a
+-- picture is drawn over see-through parts (the fading fireball) even when they are nearer.
+function GameOverController.setEarthFade(stage: Stage, transparency: number)
+	local earth = part(stage, "Earth")
+	local board = earth and earth:FindFirstChildOfClass("BillboardGui")
+	local picture = board and board:FindFirstChildOfClass("ImageLabel")
+	if picture then
+		picture.ImageTransparency = transparency
+	end
+end
+
+-- The engine's blue flame: glow 1 = full, 0 = out.
+function GameOverController.setEngineGlow(stage: Stage, glow: number)
+	local p = part(stage, "GlowEngine")
+	if p then
+		p.Transparency = 1 - math.clamp(glow, 0, 1)
 	end
 end
 
@@ -201,14 +211,14 @@ function GameOverController.cameraCFrame(origin: CFrame, t: number, cfg: any, ex
 	return CFrame.lookAt(origin:PointToWorldSpace(pos * s), origin:PointToWorldSpace(look * s))
 end
 
--- The closing's camera (bankruptcy): gate = the gate's point in stage studs (full size). approach: the
--- evening's first flight from above to the gate (t = the scene's clock) instead of the closing.
-function GameOverController.closingCameraCFrame(origin: CFrame, t: number, cfg: any, gate: Vector3?, approach: boolean?): CFrame
+-- The towing's camera (bankruptcy). approach: the evening's first flight from above to the close shot
+-- (t = the scene's clock) instead of the towing.
+function GameOverController.closingCameraCFrame(origin: CFrame, t: number, cfg: any, approach: boolean?): CFrame
 	local pos, look
 	if approach then
-		pos, look = GameOverScene.approachCamera(t, cfg, gate)
+		pos, look = GameOverScene.approachCamera(t, cfg)
 	else
-		pos, look = GameOverScene.closingCamera(t, cfg, gate)
+		pos, look = GameOverScene.closingCamera(t, cfg)
 	end
 	local s = cfg.StageScale or 1
 	return CFrame.lookAt(origin:PointToWorldSpace(pos * s), origin:PointToWorldSpace(look * s))
@@ -226,8 +236,8 @@ function GameOverController.hideScreens(container: Instance, keep: { [string]: b
 	return hidden
 end
 
--- Thins the Atmosphere in `lighting` (the place's haze greys out the far stage); returns the old
--- density, or nil when there is no Atmosphere.
+-- Thins the Atmosphere in `lighting` (a haze greys out the far stage); returns the old density, or nil
+-- when there is no Atmosphere.
 function GameOverController.clearAir(lighting: Instance, density: number): number?
 	local air = lighting:FindFirstChildOfClass("Atmosphere")
 	if air == nil then
@@ -242,6 +252,24 @@ function GameOverController.restoreAir(lighting: Instance, old: number?)
 	local air = lighting:FindFirstChildOfClass("Atmosphere")
 	if air and old then
 		air.Density = old
+	end
+end
+
+-- Lights the stage at the place's midnight (the starry sky stays): a brighter outdoor ambient and no
+-- exposure cut (cfg.OutdoorAmbient, cfg.ExposureCompensation). Returns the old values for restoreLight.
+export type SavedLight = { OutdoorAmbient: Color3, ExposureCompensation: number }
+
+function GameOverController.lightStage(lighting: any, cfg: any): SavedLight
+	local saved = { OutdoorAmbient = lighting.OutdoorAmbient, ExposureCompensation = lighting.ExposureCompensation }
+	lighting.OutdoorAmbient = cfg.OutdoorAmbient
+	lighting.ExposureCompensation = cfg.ExposureCompensation
+	return saved
+end
+
+function GameOverController.restoreLight(lighting: any, saved: SavedLight?)
+	if saved then
+		lighting.OutdoorAmbient = saved.OutdoorAmbient
+		lighting.ExposureCompensation = saved.ExposureCompensation
 	end
 end
 
@@ -289,9 +317,9 @@ type Running = {
 	Hidden: { ScreenGui },
 	SavedFov: number,
 	SavedAir: number?,
-	Connection: RBXScriptConnection?,
-	Holding: boolean, -- the bail-out wait: the closing stands still at the gate (hold)
-	CloseAt: number?, -- the scene's clock when the closing began (closing only)
+	SavedLight: SavedLight,
+	Holding: boolean, -- the bail-out wait: the towing stands still at the close shot (hold)
+	CloseAt: number?, -- the scene's clock when the towing began (closing only)
 	Started: number,
 }
 
@@ -306,13 +334,11 @@ function GameOverController.stop()
 	pcall(function()
 		RunService:UnbindFromRenderStep(RENDER_NAME)
 	end)
-	if r.Connection then
-		r.Connection:Disconnect()
-	end
 	r.Folder:Destroy()
 	r.Flash:Destroy()
 	GameOverController.showScreens(r.Hidden)
 	GameOverController.restoreAir(game:GetService("Lighting"), r.SavedAir)
+	GameOverController.restoreLight(game:GetService("Lighting"), r.SavedLight)
 	local camera = workspace.CurrentCamera
 	if camera then
 		camera.CameraType = Enum.CameraType.Custom
@@ -325,8 +351,8 @@ function GameOverController.stop()
 	end
 end
 
--- hold: the bankrupt station waits at the gate (the bail-out window is open): the closing begins when
--- the shift is lost (RoundOver "Bankrupt": closeNow) and the scene goes with the morning if it is paid.
+-- hold: the bankrupt ship waits, still lit (the bail-out window is open): the towing begins when the
+-- mission is lost (RoundOver "Bankrupt": roundOver) and the scene goes with the morning if it is paid.
 function GameOverController.play(reason: any, hold: boolean?)
 	GameOverController.stop()
 	local cfg = Config.GameOver
@@ -339,8 +365,10 @@ function GameOverController.play(reason: any, hold: boolean?)
 	if camera == nil then
 		return
 	end
-	local explosion = GameOverScene.isExplosion(reason)
 	local closing = GameOverScene.isClosing(reason) or hold == true
+	local why = if closing then "Bankrupt" else reason
+	local explosion = GameOverScene.isExplosion(why)
+	local dark = GameOverScene.isOutOfFuel(why)
 	local tl = GameOverScene.timeline(cfg)
 	local origin = CFrame.new(cfg.StageOrigin)
 	local S = cfg.StageScale
@@ -379,7 +407,7 @@ function GameOverController.play(reason: any, hold: boolean?)
 		Hidden = GameOverController.hideScreens(playerGui, KEEP_SHOWN),
 		SavedFov = camera.FieldOfView,
 		SavedAir = GameOverController.clearAir(game:GetService("Lighting"), cfg.AtmosphereDensity),
-		Connection = nil,
+		SavedLight = GameOverController.lightStage(game:GetService("Lighting"), cfg),
 		Holding = hold == true,
 		CloseAt = if hold == true then nil else 0,
 		Started = os.clock(),
@@ -398,9 +426,10 @@ function GameOverController.play(reason: any, hold: boolean?)
 	-- the pieces of the blast, made at the start and shown on time
 	local rnd = Random.new(7)
 	local rings: { BasePart } = {}
-	local cloud: { { Spec: GameOverScene.CloudPuff, Part: BasePart } } = {}
-	local debris: { { Part: BasePart, V0: Vector3, Spin: Vector3 } } = {}
-	local fires: { { Spot: Vector3, Parts: { BasePart }, Phase: number } } = {}
+	-- the fireball: a hot core and a cluster of puffs round it (one big ball read as a flat polygon)
+	local fireball: { { Part: BasePart, Offset: Vector3, Scale: number, Core: boolean } } = {}
+	local debris: { { Part: BasePart, V0: Vector3, Spin: Vector3, From: Vector3 } } = {}
+	local fires: { { Side: number, Spot: Vector3, Parts: { BasePart }, Phase: number } } = {}
 	if explosion then
 		for i = 1, cfg.RingCount do
 			local ring: BasePart = if stage.Ring then stage.Ring:Clone() else Instance.new("Part")
@@ -411,123 +440,83 @@ function GameOverController.play(reason: any, hold: boolean?)
 			ring.Parent = effects
 			rings[i] = ring
 		end
-		for _, spec in GameOverScene.cloudPuffs(cfg) do
-			local p = newPuff(stage, effects, HOT, 1, true)
-			p.Transparency = 1
-			p.CFrame = CFrame.Angles(rnd:NextNumber(0, 6), rnd:NextNumber(0, 6), 0) -- each puff turned its own way
-			table.insert(cloud, { Spec = spec, Part = p })
+		local core = newPuff(stage, effects, HOT, 1, true)
+		core.Transparency = 1
+		table.insert(fireball, { Part = core, Offset = Vector3.zero, Scale = 0.55, Core = true })
+		for _ = 1, 7 do
+			local puff = newPuff(stage, effects, WARM, 1, true)
+			puff.Transparency = 1
+			puff.CFrame = CFrame.Angles(rnd:NextNumber(0, 6), rnd:NextNumber(0, 6), rnd:NextNumber(0, 6))
+			table.insert(fireball, { Part = puff, Offset = rnd:NextUnitVector() * rnd:NextNumber(0.2, 0.32), Scale = rnd:NextNumber(0.45, 0.65), Core = false })
 		end
 		for _ = 1, cfg.DebrisCount do
 			local d = Instance.new("Part")
 			d.Anchored, d.CanCollide, d.CanQuery, d.CanTouch = true, false, false, false
-			d.Size = Vector3.new(rnd:NextNumber(2, 6), rnd:NextNumber(1.5, 4), rnd:NextNumber(2, 6)) * S
+			d.Size = Vector3.new(rnd:NextNumber(3, 9), rnd:NextNumber(1.5, 4), rnd:NextNumber(3, 9)) * S
 			d.Color = if rnd:NextNumber() < 0.5 then Palette.Graphite else Palette.SteelGray
 			d.Transparency = 1
 			d.Parent = effects
-			local a = rnd:NextNumber(0, 2 * math.pi)
-			local out = rnd:NextNumber(30, 90)
+			local dir = rnd:NextUnitVector()
 			table.insert(debris, {
 				Part = d,
-				V0 = Vector3.new(math.cos(a) * out, rnd:NextNumber(60, 130), math.sin(a) * out),
-				Spin = Vector3.new(rnd:NextNumber(-6, 6), rnd:NextNumber(-6, 6), rnd:NextNumber(-6, 6)),
+				V0 = dir * rnd:NextNumber(0.3, 1) * cfg.DebrisSpeed,
+				Spin = Vector3.new(rnd:NextNumber(-2, 2), rnd:NextNumber(-2, 2), rnd:NextNumber(-2, 2)),
+				From = cfg.BlastPoint + Vector3.new(rnd:NextNumber(-40, 0), rnd:NextNumber(-15, 15), rnd:NextNumber(-15, 15)),
 			})
 		end
-		for i = 1, cfg.FireCount do
-			local a = 2 * math.pi * i / cfg.FireCount + rnd:NextNumber(-0.3, 0.3)
-			local d = rnd:NextNumber(10, 55)
-			local spot = Vector3.new(10 + math.cos(a) * d, 2, 10 + math.sin(a) * d)
+		for _, spot in cfg.FireSpots do
 			local parts = {
-				newPuff(stage, effects, Palette.AlarmRed, 10, true),
-				newPuff(stage, effects, WARM, 8, true),
-				newPuff(stage, effects, HOT, 5, true),
+				newPuff(stage, effects, Palette.AlarmRed, 6, true),
+				newPuff(stage, effects, WARM, 4.5, true),
+				newPuff(stage, effects, HOT, 3, true),
 			}
 			for _, p in parts do
 				p.Transparency = 1
 			end
-			table.insert(fires, { Spot = spot, Parts = parts, Phase = rnd:NextNumber(0, 6) })
+			table.insert(fires, { Side = spot.Side, Spot = spot.Spot, Parts = parts, Phase = rnd:NextNumber(0, 6) })
 		end
 	end
-	local smoke: { { Part: BasePart, Born: number, From: Vector3, Light: boolean? } } = {}
-	local nextSmoke = tl.BlastAt + 1.5
+	local sparks: { { Part: BasePart, Born: number, From: Vector3, Dir: Vector3 } } = {}
+	local nextSpark = tl.BlastAt + 1
 
-	-- the closing (bankruptcy): where the gate is, and the dropping pieces' resting places
-	local gatePart = part(stage, "Gate")
-	local gate = if gatePart then origin:PointToObjectSpace(gatePart.Position) / S else nil
-	local drops: { { Parts: { BasePart }, Rest: { CFrame }, At: number } } = {}
+	-- a broken half's pose at time t (side -1: the nose half, +1: the engine half)
+	local function halfPose(side: number, t: number): CFrame
+		return GameOverScene.halfPose(side, t, cfg)
+	end
+
+	-- the towing (bankruptcy)
 	local windowCount = GameOverController.windowCount(stage)
-	local litNow = windowCount
-	if closing then
-		local c = cfg.Closing
-		for _, name in CLOSING do
-			local parts, rest = {}, {}
-			for _, n in { name, name .. "Outline" } do
-				local p = part(stage, n)
-				if p then
-					table.insert(parts, p)
-					table.insert(rest, p.CFrame)
-				end
-			end
-			table.insert(drops, { Parts = parts, Rest = rest, At = if name == "ClosedSign" then c.SignSeconds else c.ChainSeconds })
-		end
-		nextSmoke = 0
-	end
-
-	-- smoke puffs rise, grow and fade (the ruins' column, the closing station's chimney)
-	local function moveSmoke(t: number)
-		for i = #smoke, 1, -1 do
-			local s = smoke[i]
-			local st = GameOverScene.smoke(t - s.Born, cfg)
-			if st == nil then
-				s.Part:Destroy()
-				table.remove(smoke, i)
-			else
-				s.Part.Size = Vector3.one * st.Size * S
-				s.Part.Transparency = st.Transparency
-				local k = (t - s.Born) / cfg.SmokeLifeSeconds
-				s.Part.Color = if s.Light then SMOKE_LIGHT:Lerp(CLOUD_COOL, k) else SMOKE_DARK:Lerp(SMOKE_LIGHT, k)
-				s.Part.CFrame = CFrame.new(at(s.From + st.Offset)) * s.Part.CFrame.Rotation
-			end
-		end
-	end
-
-	-- t: the scene's clock (the smoke); the closing's own clock stands still while the window waits
+	local litNow = -1
 	local function stepClosing(t: number)
-		local c = cfg.Closing
 		local tc = GameOverScene.closingTime(t, r.CloseAt)
 		local lit = GameOverScene.windowsLit(tc, cfg, windowCount)
 		if lit ~= litNow then
 			litNow = lit
 			GameOverController.setWindowsLit(stage, lit)
 		end
+		GameOverController.setEngineGlow(stage, GameOverScene.engineGlow(tc, cfg, "Bankrupt"))
 		local beacons = part(stage, "GlowBeacons")
 		if beacons then
 			beacons.Transparency = if GameOverScene.lightsOut(tc, cfg) then 1
 				elseif GameOverScene.beaconOn(t, cfg, false) then 0
 				else 0.85
 		end
-		for _, d in drops do
-			local h = GameOverScene.dropOffset(tc, d.At, cfg)
-			for i, p in d.Parts do
-				p.Transparency = if h == nil then 1 else 0
-				p.CFrame = d.Rest[i] + Vector3.new(0, (h or 0) * S, 0)
-			end
-			local sign = d.Parts[1]
-			local gui = sign and sign:FindFirstChildOfClass("SurfaceGui")
-			if gui then
-				gui.Enabled = h ~= nil
-			end
+		local tug, shown = GameOverScene.tugPose(tc, cfg)
+		local tow = CFrame.new(GameOverScene.towOffset(tc, cfg))
+		GameOverController.showGroup(stage, TUG, shown)
+		local tugLight = part(stage, "GlowTug")
+		if tugLight and shown then
+			tugLight.Transparency = if GameOverScene.beaconOn(t + 0.25, cfg, false) then 0 else 0.7
 		end
-		if GameOverScene.smoking(tc, cfg) and t >= nextSmoke then -- the chimney, until the station stops
-			nextSmoke = t + c.SmokeEverySeconds
-			local p = newPuff(stage, effects, SMOKE_LIGHT, cfg.SmokeStartSize * 0.5, false)
-			p.CFrame = CFrame.Angles(rnd:NextNumber(0, 6), rnd:NextNumber(0, 6), 0)
-			table.insert(smoke, { Part = p, Born = t, From = c.ChimneyTop, Light = true }) -- white steam, not soot
-		end
-		moveSmoke(t)
+		GameOverController.placeGroup(stage, TUG, tow * CFrame.new(tug))
+		GameOverController.showGroup(stage, CABLE, GameOverScene.cableShown(tc, cfg))
+		GameOverController.placeGroup(stage, CABLE, tow)
+		GameOverController.placeGroup(stage, SHIP, tow)
 	end
 
 	local started = r.Started
 	local blasted = false
+	local redNow = false
 	RunService:BindToRenderStep(RENDER_NAME, Enum.RenderPriority.Camera.Value + 2, function()
 		if running ~= r then
 			return
@@ -536,8 +525,8 @@ function GameOverController.play(reason: any, hold: boolean?)
 		camera.CameraType = Enum.CameraType.Scriptable -- nothing else may take the camera back meanwhile
 		camera.CFrame = if closing
 			then (if r.CloseAt == nil
-				then GameOverController.closingCameraCFrame(origin, t, cfg, gate, true) -- waiting: the flight to the gate
-				else GameOverController.closingCameraCFrame(origin, GameOverScene.closingTime(t, r.CloseAt), cfg, gate))
+				then GameOverController.closingCameraCFrame(origin, t, cfg, true) -- waiting: the flight from above
+				else GameOverController.closingCameraCFrame(origin, GameOverScene.closingTime(t, r.CloseAt), cfg))
 			else GameOverController.cameraCFrame(origin, t, cfg, explosion)
 		for _, g in GameOverController.hideScreens(playerGui, KEEP_SHOWN) do -- some turn themselves back on
 			table.insert(r.Hidden, g)
@@ -551,6 +540,17 @@ function GameOverController.play(reason: any, hold: boolean?)
 		if beacons and not blasted then
 			beacons.Transparency = if GameOverScene.beaconOn(t, cfg, explosion) then 0 else 0.85
 		end
+		GameOverController.setEngineGlow(stage, GameOverScene.engineGlow(t, cfg, why))
+		if dark then
+			local red = GameOverScene.windowsRed(t, cfg)
+			if red ~= redNow then
+				redNow = red
+				GameOverController.setWindowsLit(stage, windowCount, red)
+			end
+			local offset, roll = GameOverScene.fuelDrift(t, cfg)
+			GameOverController.placeGroup(stage, SHIP, CFrame.new(offset) * CFrame.Angles(roll, 0, 0))
+			return
+		end
 		if not explosion then
 			return
 		end
@@ -558,7 +558,7 @@ function GameOverController.play(reason: any, hold: boolean?)
 		flash.BackgroundTransparency = GameOverScene.flash(t, cfg)
 		if not blasted and t >= tl.BlastAt then
 			blasted = true
-			GameOverController.setRuined(stage, true)
+			GameOverController.setBroken(stage, true)
 			siren:Stop()
 			boom:Play()
 			fire:Play()
@@ -566,56 +566,68 @@ function GameOverController.play(reason: any, hold: boolean?)
 		if not blasted then
 			return
 		end
+		local front, back = halfPose(-1, t), halfPose(1, t)
+		GameOverController.placeGroup(stage, FRONT_HALF, front)
+		GameOverController.placeGroup(stage, BACK_HALF, back)
 
 		for i, ring in rings do
 			local s = GameOverScene.ring(t, i, cfg)
-			ring.Transparency = if s.Visible then s.Transparency else 1
+			ring.Transparency = if s.Visible then 0.35 + 0.65 * s.Transparency else 1 -- see-through from the start
 			ring.Size = Vector3.new(s.Radius * 2 + 1, 3, s.Radius * 2 + 1) * S
-			ring.CFrame = CFrame.new(at(Vector3.new(10, 4 + i * 2, 10)))
+			-- facing the camera (a growing circle, not a line), each tipped a little differently
+			ring.CFrame = CFrame.lookAt(at(cfg.BlastPoint), camera.CFrame.Position) * CFrame.Angles(math.rad(90), 0, 0)
+				* CFrame.Angles(0, 0, math.rad((i - 2) * 25))
 		end
-		for _, c in cloud do
-			local s = GameOverScene.puff(c.Spec, t, cfg)
-			local p = c.Part
-			if s.Visible then
-				p.Transparency = 0
-				p.Size = Vector3.one * s.Size * S
-				p.CFrame = CFrame.new(at(s.Offset + Vector3.new(10, 0, 10))) * p.CFrame.Rotation
-				local hot = if s.Heat > 0.5 then HOT:Lerp(WARM, (1 - s.Heat) * 2) else WARM:Lerp(CLOUD_COOL, 1 - s.Heat * 2)
-				p.Color = hot
-				p.Material = if s.Heat > 0.35 then Enum.Material.Neon else Enum.Material.SmoothPlastic
-			end
+		local f = GameOverScene.fireball(t, cfg)
+		local heat = if f.Heat > 0.5 then HOT:Lerp(WARM, (1 - f.Heat) * 2) else WARM:Lerp(Palette.AlarmRed, 1 - f.Heat * 2)
+		for _, puff in fireball do
+			local size = math.max(1, f.Size * puff.Scale)
+			puff.Part.Transparency = if f.Visible then f.Transparency else 1
+			puff.Part.Size = Vector3.one * size * S
+			puff.Part.CFrame = CFrame.new(at(cfg.BlastPoint + puff.Offset * f.Size)) * puff.Part.CFrame.Rotation
+			puff.Part.Color = if puff.Core then HOT:Lerp(heat, 0.5) else heat
 		end
+		GameOverController.setEarthFade(stage, if f.Visible then 1 - f.Transparency else 0) -- hidden in the glare
 		local since = t - tl.BlastAt
 		for _, d in debris do
-			local pos = GameOverScene.debris(Vector3.new(10, 6, 10), d.V0, since, cfg)
-			local flying = pos.Y > 6.01 or since < 0.05
+			local pos = d.From + GameOverScene.drift(d.V0, since, cfg)
 			d.Part.Transparency = 0
-			d.Part.CFrame = CFrame.new(at(pos))
-				* CFrame.Angles(d.Spin.X * (if flying then since else 1), d.Spin.Y * (if flying then since else 1), d.Spin.Z)
+			d.Part.CFrame = CFrame.new(at(pos)) * CFrame.Angles(d.Spin.X * since, d.Spin.Y * since, d.Spin.Z * since)
 		end
+		local fireSpots: { Vector3 } = {}
 		for _, f in fires do
+			local spot = (if f.Side < 0 then front else back) * f.Spot -- moves with its half
+			table.insert(fireSpots, spot)
 			for i, p in f.Parts do
 				local k = 1 + 0.25 * math.sin(t * (7 + i) + f.Phase + i)
-				local base = if i == 1 then 10 elseif i == 2 then 8 else 5
+				local base = if i == 1 then 6 elseif i == 2 then 4.5 else 3
 				p.Transparency = 0
 				p.Size = Vector3.one * base * k * S
-				p.CFrame = CFrame.new(at(f.Spot + Vector3.new(0, base * 0.5 * k + (i - 1) * 3, 0)))
+				p.CFrame = CFrame.new(at(spot + Vector3.new(0, (i - 1) * 1.2, -(i - 1) * 1.2)))
 			end
 		end
-		-- the endless smoke column from the ruins
-		if t >= nextSmoke then
-			nextSmoke = t + cfg.SmokeEverySeconds
-			local f = if #fires > 0 then fires[rnd:NextInteger(1, #fires)] else nil
-			local from = if f then f.Spot + Vector3.new(0, 10, 0) else Vector3.new(10, 10, 10)
-			local p = newPuff(stage, effects, SMOKE_DARK, cfg.SmokeStartSize, false)
-			p.CFrame = CFrame.Angles(rnd:NextNumber(0, 6), rnd:NextNumber(0, 6), 0)
-			table.insert(smoke, { Part = p, Born = t, From = from })
+		-- sparks fly off the fires and fade (the loop never jumps: each one lives its own short life)
+		if #fireSpots > 0 and t >= nextSpark then
+			nextSpark = t + cfg.SparkEverySeconds
+			local p = newPuff(stage, effects, HOT, cfg.SparkSize * S, true)
+			table.insert(sparks, { Part = p, Born = t, From = fireSpots[rnd:NextInteger(1, #fireSpots)], Dir = rnd:NextUnitVector() })
 		end
-		moveSmoke(t)
+		for i = #sparks, 1, -1 do
+			local s = sparks[i]
+			local st = GameOverScene.spark(t - s.Born, cfg)
+			if st == nil then
+				s.Part:Destroy()
+				table.remove(sparks, i)
+			else
+				s.Part.Size = Vector3.one * st.Size * S
+				s.Part.Transparency = st.Transparency
+				s.Part.CFrame = CFrame.new(at(s.From + s.Dir * st.Distance))
+			end
+		end
 	end)
 end
 
--- The bail-out window is open: the station waits at the gate, still lit (already waiting: nothing).
+-- The bail-out window is open: the ship waits, still lit (already waiting: nothing).
 function GameOverController.hold()
 	if running and running.Holding then
 		return
@@ -630,8 +642,8 @@ function GameOverController.release()
 	end
 end
 
--- The shift is lost: a waiting bankrupt station closes from where it stands; anything else starts
--- its own scene.
+-- The mission is lost: a waiting bankrupt ship is towed from where it stands; anything else starts its
+-- own scene.
 function GameOverController.roundOver(reason: any)
 	local r = running
 	if r and r.Holding and GameOverScene.isClosing(reason) then
@@ -643,22 +655,24 @@ function GameOverController.roundOver(reason: any)
 end
 
 function GameOverController.start()
-	-- load the stage's meshes and textures now: a stage copied at the end of a shift with nothing
-	-- loaded shows no station for the first second
+	-- load the stage's meshes and textures now: a stage copied at the end of a mission with nothing
+	-- loaded shows no ship for the first second
 	task.spawn(function()
 		local template = ReplicatedStorage:WaitForChild(Config.GameOver.SetModel, 30)
+		local preload: { any } = { Config.GameOver.EarthImageId }
 		if template then
-			pcall(function()
-				game:GetService("ContentProvider"):PreloadAsync({ template })
-			end)
+			table.insert(preload, template)
 		end
+		pcall(function()
+			game:GetService("ContentProvider"):PreloadAsync(preload)
+		end)
 	end)
 	local dayEvent = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("DayEvent") :: RemoteEvent
 	dayEvent.OnClientEvent:Connect(function(kind: any, _day: any, result: any)
 		if kind == "RoundOver" then
 			GameOverController.roundOver(if type(result) == "table" then result.Reason else nil)
 		elseif kind == "DayEnd" and DaySummary.skipScreen(DaySummary.view(nil, result)) then
-			GameOverController.hold() -- bankrupt evening: from above to the gate; the bail-out window follows
+			GameOverController.hold() -- bankrupt evening: from above to the ship; the bail-out window follows
 		elseif kind == "DayStart" then
 			GameOverController.stop()
 		end

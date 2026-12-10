@@ -171,7 +171,7 @@ return function(t)
 	end)
 
 	t.test("snackButtonText shows the name and price", function()
-		expect.equal(Kitchen.snackButtonText(CFG.Vending.Snacks[2]), "Chocolate bar  -  15 PM")
+		expect.equal(Kitchen.snackButtonText(CFG.Vending.Snacks[2]), "Chocolate bar  -  15 CR")
 	end)
 
 	-- microwave

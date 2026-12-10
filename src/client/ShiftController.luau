@@ -107,7 +107,7 @@ function ShiftController.makeGui(): Ui
 
 	local top = PanelKit.TOP
 	local height = top + 96 + LINES_HEIGHT + RANK_HEIGHT + 12 + BUTTONS_HEIGHT + 8
-	local made = PanelKit.makeWindow({ GuiName = "ShiftPanel", Size = Vector2.new(WIDTH, height), Title = "Shift report", Fit = false })
+	local made = PanelKit.makeWindow({ GuiName = "ShiftPanel", Size = Vector2.new(WIDTH, height), Title = "Mission report", Fit = false })
 	local window = made.Window
 	made.Close:Destroy() -- nothing to close: the buttons or the countdown end it
 	window.Visible = false

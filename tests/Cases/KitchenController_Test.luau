@@ -13,7 +13,7 @@ return function(t)
 		expect.truthy(ui.Gui:IsA("ScreenGui"))
 		expect.falsy(ui.Gui.Enabled)
 		expect.truthy(ui.Buttons.Chips:IsA("TextButton"))
-		expect.equal(ui.Buttons.ChocolateBar.Text, "Chocolate bar  -  15 PM")
+		expect.equal(ui.Buttons.ChocolateBar.Text, "Chocolate bar  -  15 CR")
 		ui.Gui:Destroy()
 	end)
 

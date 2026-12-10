@@ -48,7 +48,7 @@ function PowerPanelController.makeGui(): Ui
 	local panel = PanelKit.makeWindow({
 		GuiName = "PowerPanelGui",
 		Size = Vector2.new(460, 180), -- no hint under the info line any more (user, 2026-12-08)
-		Title = "Reactor power",
+		Title = "Engine power",
 		Tag = "RX-1 CTRL",
 		Position = UDim2.fromScale(0.5, 0.6),
 	})
@@ -100,7 +100,7 @@ end
 function PowerPanelController.draw(ui: Ui, setting: number, powerMW: any, wearMultiplier: any)
 	ui.Fill.Size = UDim2.fromScale(setting, 1)
 	ui.Knob.Position = UDim2.fromScale(setting, 0.5)
-	ui.Value.Text = "REACTOR POWER: " .. PowerPanel.percentText(setting)
+	ui.Value.Text = "ENGINE POWER: " .. PowerPanel.percentText(setting)
 	ui.Info.Text = PowerPanel.infoText(powerMW, wearMultiplier)
 end
 

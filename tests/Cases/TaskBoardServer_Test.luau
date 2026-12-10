@@ -69,7 +69,7 @@ return function(t)
 		local part, gui = board()
 		TaskBoardServer.setup(part)
 		TaskBoardServer.draw(gui, 4, TASKS)
-		expect.equal(textIn(gui, "HeaderText"), "DAY 4 TASKS")
+		expect.equal(textIn(gui, "HeaderText"), "CYCLE 4 TASKS")
 		part:Destroy()
 	end)
 

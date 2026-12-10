@@ -27,7 +27,7 @@ return function(t)
 
 	t.test("looks like a station panel: title plate, KPP-01 tag, hazard stripe", function()
 		local ui = LobbyMenu.makeGui(PanelKit)
-		expect.equal(ui.Title.Text, "SHIFT ASSIGNMENT")
+		expect.equal(ui.Title.Text, "MISSION ASSIGNMENT")
 		expect.equal(ui.Tag.Text, "KPP-01")
 		expect.truthy(ui.Window:FindFirstChild("HazardStripe", true) ~= nil)
 		ui.Gui:Destroy()

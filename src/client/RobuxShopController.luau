@@ -50,7 +50,7 @@ end
 
 function RobuxShopController.makeGui(cfg: any): Ui
 	-- DisplayOrder 30: over the inventory slots (15), like the order terminal
-	local w = PanelKit.makeWindow({ GuiName = "RobuxShopGui", Size = Vector2.new(WIDTH, HEIGHT), Title = "Station shop", Tag = "R$", DisplayOrder = 30, Fit = false })
+	local w = PanelKit.makeWindow({ GuiName = "RobuxShopGui", Size = Vector2.new(WIDTH, HEIGHT), Title = "Ship shop", Tag = "R$", DisplayOrder = 30, Fit = false })
 	local fit = Instance.new("UIScale")
 	fit.Name = "Fit"
 	fit.Parent = w.Window

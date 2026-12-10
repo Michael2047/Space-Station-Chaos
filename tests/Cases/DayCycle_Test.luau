@@ -72,8 +72,8 @@ return function(t)
 	end)
 
 	t.test("calendarText shows the title above the number", function()
-		expect.equal(DayCycle.calendarText(1), "DAYS SURVIVED\n0")
-		expect.equal(DayCycle.calendarText(4), "DAYS SURVIVED\n3")
+		expect.equal(DayCycle.calendarText(1), "CYCLES SURVIVED\n0")
+		expect.equal(DayCycle.calendarText(4), "CYCLES SURVIVED\n3")
 	end)
 
 	-- phase: the day runs until DayEndsAt, then bedtime until BedtimeEndsAt.

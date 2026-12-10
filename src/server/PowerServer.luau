@@ -190,7 +190,7 @@ function PowerServer.start(day: DayApi, wear: WearServer.Api): { causeBlackout: 
 		for _, b in breakers do
 			drawBreaker(b)
 		end
-		notice:FireAllClients("BLACKOUT! Reset the breaker at the substation")
+		notice:FireAllClients("BLACKOUT! Reset the breaker in the power room")
 		-- the tripped handle blinks so it is easy to find
 		local myToken = token
 		task.spawn(function()

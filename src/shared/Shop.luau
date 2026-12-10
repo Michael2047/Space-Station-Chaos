@@ -102,7 +102,7 @@ local ORDER_TEXT = {
 	Ok = "ORDER",
 	Empty = "Cart is empty",
 	TooMany = "Too many items",
-	NotEnoughMoney = "Not enough Power Money",
+	NotEnoughMoney = "Not enough Credits",
 	Offline = "OFFLINE: no power",
 	Busy = "Delivery on its way",
 }

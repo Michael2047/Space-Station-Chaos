@@ -65,7 +65,7 @@ function BankruptController.makeGui(offers: { any }): Ui
 	local w = PanelKit.makeWindow({
 		GuiName = "BankruptGui",
 		Size = Vector2.new(WIDTH, height),
-		Title = "Station bankrupt",
+		Title = "Ship bankrupt",
 		Tag = "R$",
 		DisplayOrder = DISPLAY_ORDER,
 		Fit = false, -- its Pop scale grows it to the size that fits the screen (popIn)

@@ -126,12 +126,12 @@ return function(t)
 	-- the plate at the top of the screen (the same look as the fire plate)
 
 	t.test("bannerText: REACTOR CRITICAL and what is critical; a general one while only held; empty when calm", function()
-		expect.equal(ReactorAlarm.bannerText({ "Temperature" }, true, cfg), "REACTOR CRITICAL: " .. cfg.Names.Temperature)
+		expect.equal(ReactorAlarm.bannerText({ "Temperature" }, true, cfg), "ENGINE CRITICAL: " .. cfg.Names.Temperature)
 		expect.equal(
 			ReactorAlarm.bannerText({ "Temperature", "Pressure" }, true, cfg),
-			"REACTOR CRITICAL: " .. cfg.Names.Temperature .. ", " .. cfg.Names.Pressure
+			"ENGINE CRITICAL: " .. cfg.Names.Temperature .. ", " .. cfg.Names.Pressure
 		)
-		expect.equal(ReactorAlarm.bannerText({}, true, cfg), "REACTOR CRITICAL")
+		expect.equal(ReactorAlarm.bannerText({}, true, cfg), "ENGINE CRITICAL")
 		expect.equal(ReactorAlarm.bannerText({ "Temperature" }, false, cfg), "")
 		expect.equal(ReactorAlarm.bannerText({}, false, cfg), "")
 	end)

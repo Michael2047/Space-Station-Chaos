@@ -179,7 +179,7 @@ return function(t)
 	-- DashboardServer.screenText: the small screen on the reactor computer (numbers only by E)
 	t.test("screenText shows only the worst level, no numbers", function()
 		local text = DashboardServer.screenText({ Temperature = 300, Fuel = 80, Power = 120, Pressure = 150 })
-		expect.truthy(string.find(text, "REACTOR", 1, true))
+		expect.truthy(string.find(text, "ENGINE", 1, true))
 		expect.falsy(string.find(text, "300", 1, true))
 		expect.falsy(string.find(text, "TEMP", 1, true))
 	end)
@@ -197,7 +197,7 @@ return function(t)
 	end)
 
 	t.test("screenText of an empty state does not break", function()
-		expect.truthy(string.find(DashboardServer.screenText({}), "REACTOR", 1, true))
+		expect.truthy(string.find(DashboardServer.screenText({}), "ENGINE", 1, true))
 	end)
 
 	-- CctvServer.getCameras

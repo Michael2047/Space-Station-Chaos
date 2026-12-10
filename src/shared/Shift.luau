@@ -116,13 +116,13 @@ function Shift.headline(reason: any, day: any): (string, string)
 		return "GAME OVER", ""
 	end
 	if reason == "Meltdown" then
-		return "GAME OVER", string.format("Reactor exploded on day %d", day)
+		return "GAME OVER", string.format("Engine exploded on cycle %d", day)
 	elseif reason == "AllDead" then
-		return "GAME OVER", string.format("Everyone died on day %d", day)
+		return "GAME OVER", string.format("Everyone died on cycle %d", day)
 	elseif reason == "Bankrupt" then
-		return "STATION BANKRUPT", string.format("Closed on day %d: the debt was not paid", day)
+		return "SHIP BANKRUPT", string.format("Recalled on cycle %d: the debt was not paid", day)
 	elseif reason == "OutOfFuel" then
-		return "GAME OVER", string.format("Out of fuel on day %d", day)
+		return "GAME OVER", string.format("Out of fuel on cycle %d", day)
 	end
 	return "GAME OVER", ""
 end
@@ -189,7 +189,7 @@ function Shift.timeoutText(secondsLeft: any, toLobby: boolean): string
 		return ""
 	end
 	local s = math.max(0, math.ceil(secondsLeft))
-	return if toLobby then string.format("Back to the lobby in %d s", s) else string.format("New shift in %d s", s)
+	return if toLobby then string.format("Back to the lobby in %d s", s) else string.format("New mission in %d s", s)
 end
 
 return Shift

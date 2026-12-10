@@ -47,9 +47,9 @@ InfoWindowController.WINDOWS = table.freeze({
 	ReactorTerminal = table.freeze({
 		Remote = "ReactorTerminalEvent",
 		GuiName = "ReactorTerminalGui",
-		Title = "Reactor terminal",
+		Title = "Engine terminal",
 		Tag = "RX-1",
-		Hint = "Fuel and radiation of the reactor, and every fuel slot.",
+		Hint = "Fuel and radiation of the engine, and every fuel slot.",
 		Lines = 2 + Config.FuelRods.SlotCount, -- fuel, radiation, one per slot
 	}),
 })

@@ -324,16 +324,16 @@ return function(t)
 			byId[step.Id] = step
 		end
 		local WANTED = {
-			Welcome = { "WELCOME TO THE STATION", "" },
+			Welcome = { "WELCOME ABOARD", "" },
 			TourTasks = { "TODAY'S TASKS", "Click or press [T] to open task list" },
-			TourTimer = { "DAY TIMER", "Shows the time before day ends" },
+			TourTimer = { "CYCLE TIMER", "Shows the time before the cycle ends" },
 			TourMinimap = { "MINIMAP", "" },
 			TourHealth = { "HEALTH", "" },
 			TourRadiation = { "RADIATION", "Increases while near radioactive items." },
-			TourSleep = { "TIREDNESS", "Builds up during the shift - sleep or sit on the couch to reduce it." },
+			TourSleep = { "TIREDNESS", "Builds up during the mission - sleep or sit on the couch to reduce it." },
 			TourInventory = { "INVENTORY", "" },
 			TourMoney = { "TEAM MONEY", "Shared money for your team, spend it wisely." },
-			TourBankrupt = { "BANKRUPTCY", "If you don't complete mandatory tasks and have no money left when the shift ends, you will go bankrupt and lose." },
+			TourBankrupt = { "BANKRUPTCY", "If you don't complete mandatory tasks and have no money left when the mission ends, you will go bankrupt and lose." },
 		}
 		for id, wanted in WANTED do
 			expect.truthy(byId[id] ~= nil)
@@ -381,7 +381,7 @@ return function(t)
 		expect.equal(rack.Until, "Racked")
 		expect.equal(rack.Look, "Rooms.EngineRoom.Props.FuelRodRack")
 		expect.truthy(order.Text:lower():find("hazmat suit") ~= nil)
-		expect.truthy(order.Text:lower():find("fuel rod") ~= nil)
+		expect.truthy(order.Text:lower():find("fuel cell") ~= nil)
 		expect.truthy(rack.Text:lower():find("engine room") ~= nil) -- the ship's room name
 		-- the money the training gives covers the order (a suit and the cheapest rod)
 		local suitPrice, rodPrice = math.huge, math.huge

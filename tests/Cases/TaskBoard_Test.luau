@@ -96,8 +96,8 @@ return function(t)
 	-- texts
 
 	t.test("headerText names the day", function()
-		expect.equal(TaskBoard.headerText(4), "DAY 4 TASKS")
-		expect.equal(TaskBoard.headerText(nil :: any), "DAY ? TASKS")
+		expect.equal(TaskBoard.headerText(4), "CYCLE 4 TASKS")
+		expect.equal(TaskBoard.headerText(nil :: any), "CYCLE ? TASKS")
 	end)
 
 	t.test("doneByText is the player's name, or nothing when no player did it", function()

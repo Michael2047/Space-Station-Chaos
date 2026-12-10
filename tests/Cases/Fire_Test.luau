@@ -158,7 +158,7 @@ return function(t)
 
 	t.test("alertText names the room", function()
 		expect.equal(Fire.alertText({ Room = "Substation" }), "FIRE in the Substation! Grab a fire extinguisher")
-		expect.equal(Fire.alertText({}), "FIRE on the station! Grab a fire extinguisher")
+		expect.equal(Fire.alertText({}), "FIRE on the ship! Grab a fire extinguisher")
 	end)
 
 	-- making a fire hard to miss: the banner, the lamps, the orange screen edges

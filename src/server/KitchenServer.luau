@@ -194,7 +194,7 @@ function KitchenServer.start(day: DayApi, items: ItemServer.Api, economy: Econom
 	local coffeeMachine = machines.CoffeeMachine
 	if coffeeMachine then
 		local brewing = false
-		local prompt = addPrompt(coffeeMachine, string.format("Coffee machine (%d PM)", cfg.Coffee.Price), "Brew coffee")
+		local prompt = addPrompt(coffeeMachine, string.format("Coffee machine (%d CR)", cfg.Coffee.Price), "Brew coffee")
 		prompt.Triggered:Connect(function(player: Player)
 			if not inReach(player, coffeeMachine) then
 				return

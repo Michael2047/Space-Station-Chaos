@@ -89,7 +89,7 @@ function DaySummary.rows(view: View): { string }
 end
 
 function DaySummary.titleText(day: number?): string
-	return if day ~= nil then string.format("DAY %d COMPLETE", day) else "DAY COMPLETE"
+	return if day ~= nil then string.format("CYCLE %d COMPLETE", day) else "CYCLE COMPLETE"
 end
 
 function DaySummary.countText(done: number, total: number): string

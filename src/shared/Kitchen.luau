@@ -141,7 +141,7 @@ function Kitchen.canBuySnack(id: any, money: any, blackout: boolean, cfg: any): 
 end
 
 function Kitchen.snackButtonText(entry: any): string
-	return string.format("%s  -  %d PM", entry.Name, entry.Price)
+	return string.format("%s  -  %d CR", entry.Name, entry.Price)
 end
 
 -- microwave -----------------------------------------------------------------------------------
@@ -168,7 +168,7 @@ local TEXTS: { [string]: string } = {
 	Ok = "",
 	Blackout = "No power",
 	Busy = "It is busy, wait a moment",
-	NoMoney = "Not enough Power Money",
+	NoMoney = "Not enough Credits",
 	Unknown = "That is not in the machine",
 	NothingToHeat = "Bring a Ready meal to heat it",
 	CantHeat = "Only a Ready meal can be heated",

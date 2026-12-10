@@ -116,7 +116,7 @@ end
 
 -- The calendar on the living quarters wall.
 function DayCycle.calendarText(day: any): string
-	return "DAYS SURVIVED\n" .. DayCycle.daysSurvived(day)
+	return "CYCLES SURVIVED\n" .. DayCycle.daysSurvived(day)
 end
 
 -- Seconds as M:SS, rounded up (0:00 only when the time is really over).

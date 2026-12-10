@@ -12,14 +12,14 @@ return function(t)
 		Products = {
 			{ Id = "Bandage", Section = "Items", Kind = "Item", ShopId = "Bandage", Name = "Bandage", Description = "Heals.", Robux = 5, ProductId = 11 },
 			{ Id = "Hidden", Section = "Items", Kind = "Item", ShopId = "Tablets", Name = "Hidden", Description = "", Robux = 5, ProductId = 0 },
-			{ Id = "Money", Section = "Team", Kind = "Money", Amount = 500, Name = "+500 Power Money", Description = "Team.", Robux = 25, ProductId = 22 },
+			{ Id = "Money", Section = "Team", Kind = "Money", Amount = 500, Name = "+500 Credits", Description = "Team.", Robux = 25, ProductId = 22 },
 		},
 	}
 
-	t.test("makeGui: a hidden STATION SHOP window, a tab per section, the mouse freed while open", function()
+	t.test("makeGui: a hidden SHIP SHOP window, a tab per section, the mouse freed while open", function()
 		local ui = RobuxShopController.makeGui(FAKE)
 		expect.falsy(ui.Gui.Enabled)
-		expect.equal(ui.Title.Text, "STATION SHOP")
+		expect.equal(ui.Title.Text, "SHIP SHOP")
 		expect.equal(ui.Tabs.Items.Text, "ITEMS")
 		expect.equal(ui.Tabs.Team.Text, "TEAM")
 		expect.truthy(ui.Close.Modal)

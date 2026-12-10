@@ -635,81 +635,112 @@ Config.Shift = table.freeze({
 	DecisionSeconds = 60, -- after the last line: time to press PLAY AGAIN or EXIT TO LOBBY
 })
 
--- The game-over scene behind the end-of-shift screen (GameOverController, timeline: Shared.GameOverScene;
--- user's storyboard, 2026-12-02). Each client copies ReplicatedStorage.GameOverSet (Blender:
--- art/game-over/game_over_set.py, asset 112348559321398) to StageOrigin, far from the map, and flies
--- the camera over it. Meltdown: a close-up with blinking warning lights, the reactor blows up (flash,
--- shake, shockwave rings, debris, a mushroom cloud) while the camera pulls back; after
--- WarningSeconds + BlastSeconds + PullbackSeconds (~7 s) the stats appear and a loop starts: the
--- ruins burn and smoke, the camera circles. Won / everyone dead: the same flight over the whole station.
--- Distances are studs from the station; yaw 0 = straight in front of it.
+-- The game-over scene behind the end-of-mission screen (GameOverController, timeline: Shared.GameOverScene).
+-- The old ship in space with Earth far behind it (user's picks, 2026-12-10). Each client copies
+-- ReplicatedStorage.GameOverSet (Blender: art/game-over/game_over_ship.py) to StageOrigin, far from the
+-- map, and flies the camera round it. Stage studs: the Origin is the ship's break point (between the
+-- cargo section and the engine section) on its long axis; the nose to -X, the engine to +X, the side the
+-- camera starts on to -Z. Shrunk by StageScale in the world.
+-- Meltdown: the close-up with blinking red lights and the siren, the engine blows up (flash, shake,
+-- shockwave rings, a fireball that fades fast), the ship breaks in two and the halves and the debris
+-- drift apart and spin (no gravity) while the camera pulls back; after WarningSeconds + BlastSeconds +
+-- PullbackSeconds (~7 s) the stats appear and the loop starts: sparks and small fires on the wreck, the
+-- camera circles. Won / everyone dead: the same flight round the whole ship.
 Config.GameOver = table.freeze({
 	SetModel = "GameOverSet", -- in ReplicatedStorage
 	StageOrigin = Vector3.new(20000, 400, 20000), -- far from the map, out of anyone's sight
 	-- The numbers below are full-size studs; the stage and the scene are shrunk by StageScale, so the
 	-- camera stays ~250 studs away: further, small parts are not drawn at lower graphics quality.
 	StageScale = 0.45,
+	EarthPosition = Vector3.new(900, 250, 2400), -- Earth's centre (the model puts it there; the tug tows toward it)
 	WarningSeconds = 2, -- the close-up with the warning lights and the siren
 	BlastSeconds = 1.5, -- from the blast until the camera starts pulling back
 	PullbackSeconds = 3.5, -- the camera flies out to the wide shot
-	CloseDistance = 150,
-	CloseHeight = 45,
-	CloseYawDegrees = 20,
-	CloseLookHeight = 35,
-	WideDistance = 560,
-	WideHeight = 210,
+	CloseDistance = 210,
+	CloseHeight = 40,
+	CloseYawDegrees = 15,
+	CloseLookHeight = 0,
+	WideDistance = 440,
+	WideHeight = 150,
 	WideYawDegrees = 35,
-	WideLookHeight = 40, -- aimed low, so the cloud rises above the stats panel
+	WideLookHeight = 0,
 	OrbitDegreesPerSecond = 2, -- the loop: the camera circles this slowly
 	CameraFov = 60,
-	AtmosphereDensity = 0.08, -- the place's haze (0.3) greys out the far stage: thinner during the scene
+	AtmosphereDensity = 0, -- no haze in space
+	-- the place stays at midnight (the starry sky); the stage is lit by a brighter outdoor ambient
+	OutdoorAmbient = Color3.fromRGB(170, 170, 180),
+	ExposureCompensation = 0,
+	EarthImageId = "rbxassetid://76143354855376", -- Earth's picture (art/game-over/earth.png), shown on a BillboardGui
 	ShakeStuds = 4,
 	ShakeSeconds = 1.2,
 	FlashSeconds = 0.7, -- the white of the blast fades this fast
-	RingCount = 3, -- shockwave rings
+	BlastPoint = Vector3.new(105, 0, 0), -- the engine, where the fireball, the rings and the debris start
+	RingCount = 3, -- shockwave rings round the ship's long axis
 	RingDelaySeconds = 0.25,
 	RingSeconds = 1.6,
-	RingRadius = 420,
-	DebrisCount = 26,
-	Gravity = 120, -- studs/s² for the debris
-	CloudGrowSeconds = 4, -- each puff of the mushroom cloud grows this long
-	CloudHeatSeconds = 3, -- and cools from fire orange to smoke
-	StemHeight = 230,
-	CapRadius = 95,
-	SmokeEverySeconds = 0.35, -- the loop: a new smoke puff from the ruins this often
-	SmokeLifeSeconds = 9,
-	SmokeRise = 22, -- studs/s
-	SmokeDrift = 4, -- studs/s, the wind
-	SmokeStartSize = 12,
-	SmokeEndSize = 42,
-	FireCount = 7, -- flickering fires on the ruins
-	SirenSoundId = "rbxassetid://9119661709", -- the reactor's siren (Config.Reactor)
+	RingRadius = 260,
+	FireballGrowSeconds = 0.5,
+	FireballSeconds = 2.2, -- then it is gone: no air to feed it
+	FireballSize = 110, -- across (a cluster of puffs round a hot core)
+	DebrisCount = 30,
+	DebrisSpeed = 45, -- studs/s at most, at the blast
+	DriftSeconds = 6, -- the halves and the debris slow down like this (they never come back)
+	BreakSeparation = 70, -- how far each half drifts from the break point, at most
+	BreakTiltDegrees = 18, -- the halves tip opposite ways...
+	BreakSpinDegreesPerSecond = 1.2, -- ...and keep turning slowly in the loop
+	-- small fires on the broken ends (Side -1: the nose half, +1: the engine half; Spot: stage studs at rest)
+	FireSpots = table.freeze({
+		table.freeze({ Side = -1, Spot = Vector3.new(-4, 14, -20) }),
+		table.freeze({ Side = -1, Spot = Vector3.new(-3, -12, -22) }),
+		table.freeze({ Side = 1, Spot = Vector3.new(4, 16, -18) }),
+		table.freeze({ Side = 1, Spot = Vector3.new(5, -9, -24) }),
+		table.freeze({ Side = 1, Spot = Vector3.new(92, 4, -22) }),
+	}),
+	SparkEverySeconds = 0.12, -- the loop: a spark flies off a fire this often
+	SparkLifeSeconds = 1.6,
+	SparkSpeed = 14, -- studs/s
+	SparkSize = 2.5,
+	SirenSoundId = "rbxassetid://9119661709", -- the engine's alarm (Config.Reactor)
 	ExplosionSoundId = "rbxassetid://9125484743", -- "Deep Hits Big Reverberant Booms" (Pro Sound Effects)
-	FireSoundId = "rbxassetid://9112823552", -- "Lava Rumble", a loop (Pro Sound Effects)
-	-- Bankruptcy (user, 2026-12-07): the station is closed. The camera stands at the gate; the window
-	-- groups (GlowWindows1..4) go dark one after another, the chimney stops smoking, the warning lights go
-	-- out, the CLOSED sign and then the chain with the padlock drop onto the gate; the camera pulls back
-	-- to the wide circling shot (WideDistance...). Times are seconds from the start of the scene.
+	FireSoundId = "rbxassetid://9112823552", -- "Lava Rumble", a loop (Pro Sound Effects): the burning wreck
+	-- Out of fuel (user, 2026-12-10): the engine sputters and dies in the close-up, the windows turn red
+	-- (emergency light), the dead ship drifts slowly away and rolls; the camera does the usual flight.
+	Dark = table.freeze({
+		SputterSeconds = 2.5,
+		RedSeconds = 3,
+		DriftAtSeconds = 3,
+		DriftDirection = Vector3.new(-0.2, -0.15, 1), -- away from the camera, a little down
+		DriftDistance = 160, -- at most
+		DriftSeconds = 18, -- how slowly it gets there
+		RollDegreesPerSecond = 2,
+	}),
+	-- Bankrupt (user, 2026-12-10): the mission is recalled. The window groups (GlowWindows1..4) go dark
+	-- one after another, the engine glow dies, the red lights go out, a yellow mission-control tug flies
+	-- in from Earth, hooks the ship with a cable and tows it home; the camera pulls back to FollowCamera
+	-- and watches them go. Times are seconds from the start of the towing (the scene's own clock).
 	Closing = table.freeze({
-		WindowsStartSeconds = 0.3, -- the first group goes dark (the reactor's, hidden from the gate: early)
-		WindowStepSeconds = 0.7, -- the next one this much later
-		SmokeStopSeconds = 2.2, -- no new smoke from the chimney after this
-		LightsOutSeconds = 3.6, -- the red warning lights go out
-		SignSeconds = 4.2, -- the CLOSED sign drops
-		ChainSeconds = 5.0, -- the chain and the padlock drop
-		DropSeconds = 0.45, -- the fall
-		DropHeight = 20, -- studs above its place it starts from
+		WindowsStartSeconds = 0.3, -- the first group goes dark
+		WindowStepSeconds = 0.6, -- the next one this much later
+		EngineOffSeconds = 0.4, -- the engine glow starts dying...
+		EngineFadeSeconds = 1.6, -- ...and is out this much later
+		LightsOutSeconds = 2.4, -- the red warning lights go out
+		TugArriveAtSeconds = 2, -- the tug starts flying in...
+		TugArriveSeconds = 3, -- ...and is at the stern this much later
+		TugFrom = Vector3.new(245, 70, 655), -- where it flies in from (stage studs from its place: Earth's side)
+		CableSeconds = 5.2, -- the cable goes on
+		TowAtSeconds = 5.6, -- the towing starts (gently)
+		TowDistance = 450, -- at most, toward Earth (the ship stays < ~460 studs from the camera: far parts are not drawn)
+		TowSeconds = 7, -- how slowly
 		PullbackAtSeconds = 6.6,
-		PullbackSeconds = 3.4, -- the wide shot (and the stats) at ~10 s
-		CameraOffset = Vector3.new(11, 8, -29), -- the close shot, from the gate (stage studs)
-		LookOffset = Vector3.new(0, 9, 26), -- looks past the gate at the station
-		ChimneyTop = Vector3.new(-62, 104, 58), -- the striped chimney's top (stage studs), where the smoke comes from
-		SmokeEverySeconds = 0.3,
-		-- the bankrupt evening's start (user, 2026-12-07): the station from high above, then the camera
-		-- flies down to the gate shot; the bail-out window opens when it is there
+		PullbackSeconds = 3.4, -- the follow shot (and the stats) at ~10 s
+		CameraOffset = Vector3.new(120, 35, -230), -- the close shot (stage studs from the Origin)
+		LookOffset = Vector3.new(60, 0, 0), -- looks at the stern, where the tug comes
+		FollowCamera = Vector3.new(-200, 160, -520), -- then from here it watches the ship being towed away
+		-- the bankrupt evening's start (user, 2026-12-07): the ship from high above, then the camera
+		-- flies down to the close shot; the bail-out window opens when it is there
 		ApproachSeconds = 3.5,
-		TopHeight = 320, -- stage studs above the station
-		TopBack = 60, -- a little in front of it (straight down has no "up" to look with)
+		TopHeight = 320, -- stage studs above the ship
+		TopBack = 60, -- a little to the side (straight down has no "up" to look with)
 	}),
 })
 

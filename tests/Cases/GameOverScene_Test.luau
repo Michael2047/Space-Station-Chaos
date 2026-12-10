@@ -1,9 +1,13 @@
--- Tests for ReplicatedStorage.Shared.GameOverScene: the timeline of the game-over scene (user's
--- storyboard, 2026-12-02). A close-up of the station with blinking warning lights, the reactor blows
--- up (flash, shake, shockwave rings, debris, a mushroom cloud), the camera pulls back to a wide shot,
--- the stats panel appears; then a loop that never jumps: the ruins burn and smoke, the camera circles
--- slowly. Without a meltdown (won, everyone dead) the same flight over the whole, quiet station.
--- Positions are in the stage's own space: the station at the origin, up = +Y, its front to -Z.
+-- Tests for ReplicatedStorage.Shared.GameOverScene: the timeline of the game-over scene in space
+-- (user's picks, 2026-12-10). The old ship with Earth far behind it.
+-- Meltdown: the red lights blink, the stern engine blows up (flash, shake, a shockwave ring, a fireball
+-- that fades fast), the ship breaks in two; the halves and the debris drift apart and spin, no gravity.
+-- Bankrupt: the windows go dark group by group, the engine glow dies, a mission-control tug flies in,
+-- hooks the ship with a cable and tows it back toward Earth.
+-- OutOfFuel: the engine sputters and dies, the windows turn red, the ship drifts away slowly.
+-- Won / everyone dead: the camera flies round the quiet ship.
+-- Positions are in the stage's own space: the ship's break point at the origin, up = +Y, its nose to
+-- -X, its side to the camera (-Z).
 return function(t)
 	local GameOverScene = require(game:GetService("ReplicatedStorage").Shared.GameOverScene)
 	local expect = t.expect
@@ -28,29 +32,44 @@ return function(t)
 		RingDelaySeconds = 0.25,
 		RingSeconds = 1.6,
 		RingRadius = 420,
-		CloudGrowSeconds = 4,
-		CloudHeatSeconds = 3,
-		StemHeight = 230,
-		CapRadius = 95,
-		SmokeLifeSeconds = 9,
-		SmokeRise = 22,
-		SmokeDrift = 4,
-		SmokeStartSize = 12,
-		SmokeEndSize = 42,
-		Gravity = 120,
+		DriftSeconds = 6,
+		BreakSeparation = 60,
+		BreakTiltDegrees = 25,
+		BreakSpinDegreesPerSecond = 1.5,
+		FireballGrowSeconds = 0.6,
+		FireballSeconds = 2.5,
+		FireballSize = 120,
+		SparkLifeSeconds = 2,
+		SparkSpeed = 12,
+		SparkSize = 3,
+		EarthPosition = Vector3.new(1400, 250, 2200),
+		Dark = {
+			SputterSeconds = 2.5,
+			RedSeconds = 3,
+			DriftAtSeconds = 3.5,
+			DriftDirection = Vector3.new(-0.3, -0.1, 1),
+			DriftDistance = 150,
+			DriftSeconds = 20,
+			RollDegreesPerSecond = 3,
+		},
 		Closing = {
 			WindowsStartSeconds = 1,
 			WindowStepSeconds = 0.7,
-			SmokeStopSeconds = 2.2,
 			LightsOutSeconds = 3.8,
-			SignSeconds = 4.3,
-			ChainSeconds = 5.0,
-			DropSeconds = 0.5,
-			DropHeight = 22,
+			EngineOffSeconds = 0.5,
+			EngineFadeSeconds = 2,
+			TugArriveAtSeconds = 2.5,
+			TugArriveSeconds = 2.5,
+			TugFrom = Vector3.new(350, 60, 700),
+			CableSeconds = 5.2,
+			TowAtSeconds = 5.8,
+			TowDistance = 600,
+			TowSeconds = 6,
 			PullbackAtSeconds = 6.5,
 			PullbackSeconds = 3.5,
-			CameraOffset = Vector3.new(16, 13, -42),
-			LookOffset = Vector3.new(0, 9, 30),
+			CameraOffset = Vector3.new(60, 30, -170),
+			LookOffset = Vector3.new(60, 0, 0),
+			FollowCamera = Vector3.new(-150, 140, -420),
 			ApproachSeconds = 3.5,
 			TopHeight = 320,
 			TopBack = 60,
@@ -61,15 +80,21 @@ return function(t)
 		return (a - b).Magnitude
 	end
 
-	-- which endings blow up (user: only a meltdown)
+	-- which ending plays which scene
 
-	t.test("isExplosion only for a meltdown", function()
+	t.test("each ending has its own scene: Meltdown blows up, Bankrupt is towed, OutOfFuel goes dark", function()
 		expect.truthy(GameOverScene.isExplosion("Meltdown"))
-		expect.falsy(GameOverScene.isExplosion("AllDead"))
-		expect.falsy(GameOverScene.isExplosion("Won"))
-		expect.falsy(GameOverScene.isExplosion(nil))
-		expect.falsy(GameOverScene.isExplosion("OutOfFuel")) -- out of fuel: a quiet scene, no blast
+		expect.truthy(GameOverScene.isClosing("Bankrupt"))
+		expect.truthy(GameOverScene.isOutOfFuel("OutOfFuel"))
+		for _, reason in { "AllDead", "Won", nil, 5 } do
+			expect.falsy(GameOverScene.isExplosion(reason))
+			expect.falsy(GameOverScene.isClosing(reason))
+			expect.falsy(GameOverScene.isOutOfFuel(reason))
+		end
+		expect.falsy(GameOverScene.isExplosion("Bankrupt"))
+		expect.falsy(GameOverScene.isExplosion("OutOfFuel"))
 		expect.falsy(GameOverScene.isClosing("OutOfFuel"))
+		expect.falsy(GameOverScene.isOutOfFuel("Meltdown"))
 	end)
 
 	t.test("timeline: the blast after the warning, the wide shot after the pull-back (about 7 s)", function()
@@ -79,9 +104,16 @@ return function(t)
 		expect.near(GameOverScene.introSeconds(CFG), 7)
 	end)
 
-	-- the camera
+	t.test("introSeconds: the towing takes its own time, the others the same", function()
+		expect.near(GameOverScene.introSeconds(CFG, "Bankrupt"), 10)
+		expect.near(GameOverScene.introSeconds(CFG, "Meltdown"), 7)
+		expect.near(GameOverScene.introSeconds(CFG, "OutOfFuel"), 7)
+		expect.near(GameOverScene.introSeconds(CFG, "AllDead"), 7)
+	end)
 
-	t.test("camera: starts close, ends wide, always aims above the station", function()
+	-- the camera (every ending but the towing)
+
+	t.test("camera: starts close, ends wide", function()
 		local p0, look0 = GameOverScene.camera(0, CFG)
 		local p1, look1 = GameOverScene.camera(7, CFG)
 		expect.truthy(Vector2.new(p0.X, p0.Z).Magnitude < 160)
@@ -89,10 +121,11 @@ return function(t)
 		expect.near(p1.Y, 210, 1)
 		expect.near(look0.X, 0)
 		expect.near(look0.Z, 0)
-		expect.truthy(look1.Y > look0.Y) -- the wide shot takes in the cloud
+		expect.near(look0.Y, 35)
+		expect.near(look1.Y, 110)
 	end)
 
-	t.test("camera: in front of the station (its front is -Z) at the start", function()
+	t.test("camera: on the ship's side that faces the camera (-Z) at the start", function()
 		local p0 = GameOverScene.camera(0, CFG)
 		expect.truthy(p0.Z < 0)
 	end)
@@ -156,66 +189,72 @@ return function(t)
 		expect.truthy(later.Radius <= 420)
 	end)
 
-	t.test("debris flies up and out and comes down to the ground, never below it", function()
-		local v0 = Vector3.new(30, 80, 10)
-		expect.near(dist(GameOverScene.debris(Vector3.zero, v0, 0, CFG), Vector3.zero), 0)
-		local up = GameOverScene.debris(Vector3.zero, v0, 0.4, CFG)
-		expect.truthy(up.Y > 0 and up.X > 0)
-		local landed = GameOverScene.debris(Vector3.zero, v0, 10, CFG)
-		expect.near(landed.Y, 0)
-		local still = GameOverScene.debris(Vector3.zero, v0, 20, CFG)
-		expect.near(dist(landed, still), 0) -- it lies where it fell
+	-- no gravity in space: a piece thrown out slows down (so the loop stays in the shot) but never falls
+
+	t.test("drift: nothing before the blast, then out along its push, slower and slower, never back", function()
+		local v0 = Vector3.new(30, -20, 10)
+		expect.near(GameOverScene.drift(v0, -1, CFG).Magnitude, 0)
+		expect.near(GameOverScene.drift(v0, 0, CFG).Magnitude, 0)
+		local a = GameOverScene.drift(v0, 1, CFG)
+		local b = GameOverScene.drift(v0, 2, CFG)
+		local c = GameOverScene.drift(v0, 3, CFG)
+		expect.near(a.Unit:Dot(v0.Unit), 1, 1e-4) -- straight along the push: no falling
+		expect.truthy(b.Magnitude > a.Magnitude and c.Magnitude > b.Magnitude)
+		expect.truthy((b - a).Magnitude > (c - b).Magnitude) -- slowing
+		expect.truthy(GameOverScene.drift(v0, 1000, CFG).Magnitude <= v0.Magnitude * CFG.DriftSeconds + 1e-3)
+		expect.truthy(GameOverScene.drift(v0, 0 / 0, CFG).Magnitude == 0)
 	end)
 
-	-- the mushroom cloud
+	t.test("halfPose: whole before the blast; the halves move apart and turn opposite ways", function()
+		local front0 = GameOverScene.halfPose(-1, 1.9, CFG)
+		expect.near(front0.Position.Magnitude, 0)
+		expect.near(front0.LookVector:Dot(Vector3.new(0, 0, -1)), 1, 1e-6)
+		local front = GameOverScene.halfPose(-1, 6, CFG)
+		local back = GameOverScene.halfPose(1, 6, CFG)
+		expect.truthy(front.Position.X < -10) -- the nose half goes forward (-X)
+		expect.truthy(back.Position.X > 10) -- the engine half backward
+		local _, _, frontRoll = front:ToEulerAnglesXYZ()
+		local _, _, backRoll = back:ToEulerAnglesXYZ()
+		expect.truthy(frontRoll * backRoll < 0) -- they tip opposite ways
+	end)
 
-	t.test("cloudPuffs: a stem going up and a wide cap on top", function()
-		local puffs = GameOverScene.cloudPuffs(CFG)
-		expect.truthy(#puffs >= 12)
-		local top, widest = 0, 0
-		for _, p in puffs do
-			top = math.max(top, p.Target.Y)
-			widest = math.max(widest, Vector2.new(p.Target.X, p.Target.Z).Magnitude)
+	t.test("halfPose: no jumps, apart no more than BreakSeparation, still turning slowly in the loop", function()
+		local last = GameOverScene.halfPose(1, 2, CFG)
+		for i = 1, 600 do
+			local p = GameOverScene.halfPose(1, 2 + i * 0.05, CFG)
+			expect.truthy(dist(p.Position, last.Position) < 5)
+			expect.truthy(p.Position.Magnitude <= CFG.BreakSeparation + 1e-3)
+			last = p
 		end
-		expect.truthy(top >= 200)
-		expect.truthy(widest >= 60)
+		local a = GameOverScene.halfPose(1, 60, CFG)
+		local b = GameOverScene.halfPose(1, 70, CFG)
+		expect.truthy(a.LookVector:Dot(b.LookVector) < 0.9999 or a.UpVector:Dot(b.UpVector) < 0.9999)
 	end)
 
-	t.test("puff: hidden before the blast, rises and grows, hot at first then cools", function()
-		local puff = GameOverScene.cloudPuffs(CFG)[#GameOverScene.cloudPuffs(CFG)] -- a cap puff
-		local before = GameOverScene.puff(puff, 1.5, CFG)
-		expect.falsy(before.Visible)
-		local early = GameOverScene.puff(puff, 2 + puff.Delay + 0.3, CFG)
-		local grown = GameOverScene.puff(puff, 12, CFG)
-		expect.truthy(early.Visible and grown.Visible)
-		expect.truthy(grown.Offset.Y > early.Offset.Y)
-		expect.truthy(grown.Size > early.Size)
-		expect.truthy(early.Heat > grown.Heat)
-		expect.near(grown.Heat, 0)
+	t.test("fireball: hidden before the blast, grows fast, then fades and is gone (no mushroom cloud)", function()
+		expect.falsy(GameOverScene.fireball(1.9, CFG).Visible)
+		local start = GameOverScene.fireball(2.05, CFG)
+		local grown = GameOverScene.fireball(2.6, CFG)
+		local late = GameOverScene.fireball(4.2, CFG)
+		expect.truthy(start.Visible and grown.Visible and late.Visible)
+		expect.truthy(start.Size < grown.Size)
+		expect.near(grown.Size, 120, 1e-3)
+		expect.truthy(late.Transparency > grown.Transparency)
+		expect.truthy(late.Heat < start.Heat)
+		expect.falsy(GameOverScene.fireball(4.6, CFG).Visible)
+		expect.falsy(GameOverScene.fireball(60, CFG).Visible)
 	end)
 
-	t.test("puff: once grown it only breathes a little (the loop does not jump)", function()
-		local puff = GameOverScene.cloudPuffs(CFG)[1]
-		local a = GameOverScene.puff(puff, 20, CFG)
-		local b = GameOverScene.puff(puff, 20.05, CFG)
-		expect.truthy(math.abs(a.Size - b.Size) < 0.5)
-		expect.near(dist(a.Offset, puff.Target), 0, puff.Size * 0.1)
+	t.test("spark: flies out from its spot and fades; gone after its life", function()
+		expect.equal(GameOverScene.spark(-0.1, CFG), nil)
+		expect.equal(GameOverScene.spark(2.1, CFG), nil)
+		expect.equal(GameOverScene.spark(0 / 0, CFG), nil)
+		local a = GameOverScene.spark(0.2, CFG) :: any
+		local b = GameOverScene.spark(1.5, CFG) :: any
+		expect.truthy(b.Distance > a.Distance)
+		expect.truthy(b.Transparency > a.Transparency)
+		expect.near(a.Distance, 12 * 0.2, 1e-6)
 	end)
-
-	-- the endless smoke from the ruins
-
-	t.test("smoke: rises, drifts, grows and fades; gone after its life", function()
-		local young = GameOverScene.smoke(0.5, CFG) :: any
-		local old = GameOverScene.smoke(8, CFG) :: any
-		expect.truthy(old.Offset.Y > young.Offset.Y)
-		expect.truthy(old.Offset.X > young.Offset.X) -- the wind
-		expect.truthy(old.Size > young.Size)
-		expect.truthy(old.Transparency > young.Transparency)
-		expect.equal(GameOverScene.smoke(9.1, CFG), nil)
-		expect.equal(GameOverScene.smoke(-1, CFG), nil)
-	end)
-
-	-- the warning lights
 
 	t.test("beaconOn blinks before the blast; after it the lights are gone", function()
 		local seen = {}
@@ -227,24 +266,69 @@ return function(t)
 		expect.truthy(GameOverScene.beaconOn(3, CFG, false) ~= nil) -- quiet ending: they keep blinking
 	end)
 
-	-- Bankruptcy (user, 2026-12-07): the station is closed. The camera stands at the gate, the windows
-	-- go dark one group after another, the chimney stops smoking, the warning lights go out, a CLOSED
-	-- sign and then a chain with a padlock drop onto the gate; the camera pulls back to the same wide
-	-- circling shot as the other endings.
+	-- the engine's blue glow (1 = full, 0 = out)
 
-	t.test("isClosing only for bankruptcy; bankruptcy does not blow up", function()
-		expect.truthy(GameOverScene.isClosing("Bankrupt"))
-		expect.falsy(GameOverScene.isClosing("Meltdown"))
-		expect.falsy(GameOverScene.isClosing("AllDead"))
-		expect.falsy(GameOverScene.isClosing(nil))
-		expect.falsy(GameOverScene.isExplosion("Bankrupt"))
+	t.test("engineGlow: steady for a quiet ending; gone with the blast on a meltdown", function()
+		for _, s in { 0, 3, 60 } do
+			expect.near(GameOverScene.engineGlow(s, CFG, "AllDead"), 1)
+		end
+		expect.near(GameOverScene.engineGlow(1.9, CFG, "Meltdown"), 1)
+		expect.near(GameOverScene.engineGlow(2, CFG, "Meltdown"), 0)
 	end)
 
-	t.test("introSeconds: the closing takes its own time, the others as before", function()
-		expect.near(GameOverScene.introSeconds(CFG, "Bankrupt"), 10)
-		expect.near(GameOverScene.introSeconds(CFG, "Meltdown"), 7)
-		expect.near(GameOverScene.introSeconds(CFG, "AllDead"), 7)
-		expect.near(GameOverScene.introSeconds(CFG), 7)
+	t.test("engineGlow out of fuel: sputters (on and off) for SputterSeconds, then out for good", function()
+		local seen = { on = false, off = false }
+		for i = 0, 24 do
+			local g = GameOverScene.engineGlow(i * 0.1, CFG, "OutOfFuel")
+			if g > 0.5 then
+				seen.on = true
+			elseif g < 0.3 then
+				seen.off = true
+			end
+		end
+		expect.truthy(seen.on and seen.off)
+		expect.near(GameOverScene.engineGlow(2.5, CFG, "OutOfFuel"), 0)
+		expect.near(GameOverScene.engineGlow(60, CFG, "OutOfFuel"), 0)
+	end)
+
+	t.test("engineGlow towed: full, then fades out after EngineOffSeconds (the towing's own clock)", function()
+		expect.near(GameOverScene.engineGlow(0.4, CFG, "Bankrupt"), 1)
+		local mid = GameOverScene.engineGlow(1.5, CFG, "Bankrupt")
+		expect.truthy(mid > 0 and mid < 1)
+		expect.near(GameOverScene.engineGlow(2.5, CFG, "Bankrupt"), 0)
+	end)
+
+	-- out of fuel: red emergency light, the dead ship drifts away
+
+	t.test("windowsRed: only out of fuel, from RedSeconds on", function()
+		expect.falsy(GameOverScene.windowsRed(2.9, CFG))
+		expect.truthy(GameOverScene.windowsRed(3, CFG))
+		expect.falsy(GameOverScene.windowsRed(0 / 0, CFG))
+	end)
+
+	t.test("fuelDrift: still until DriftAtSeconds, then slowly away along DriftDirection and rolling", function()
+		local p0, r0 = GameOverScene.fuelDrift(3.4, CFG)
+		expect.near(p0.Magnitude, 0)
+		expect.near(r0, 0)
+		local p1, r1 = GameOverScene.fuelDrift(10, CFG)
+		expect.near(p1.Unit:Dot(CFG.Dark.DriftDirection.Unit), 1, 1e-4)
+		expect.truthy(r1 > 0)
+		local p2 = GameOverScene.fuelDrift(1000, CFG)
+		expect.truthy(p2.Magnitude <= 150 + 1e-3)
+		local last = GameOverScene.fuelDrift(0, CFG)
+		for i = 1, 600 do
+			local p = GameOverScene.fuelDrift(i * 0.1, CFG)
+			expect.truthy(dist(p, last) < 2) -- slow, no jumps
+			last = p
+		end
+	end)
+
+	-- Bankrupt: towed home. The towing's own clock stands at 0 while the bail-out window waits.
+
+	t.test("closingTime: stands at 0 while the bail-out window waits, then counts from the mission's end", function()
+		expect.equal(GameOverScene.closingTime(12, nil), 0)
+		expect.equal(GameOverScene.closingTime(12, 10), 2)
+		expect.equal(GameOverScene.closingTime(9, 10), 0)
 	end)
 
 	t.test("windowsLit: all lit, then one group goes dark every step", function()
@@ -254,82 +338,86 @@ return function(t)
 		expect.equal(GameOverScene.windowsLit(1.7, CFG, 4), 2)
 		expect.equal(GameOverScene.windowsLit(3.1, CFG, 4), 0)
 		expect.equal(GameOverScene.windowsLit(60, CFG, 4), 0)
-	end)
-
-	t.test("windowsLit of broken time: all lit", function()
 		expect.equal(GameOverScene.windowsLit(nil, CFG, 4), 4)
 		expect.equal(GameOverScene.windowsLit(0 / 0, CFG, 4), 4)
 	end)
 
-	t.test("smoking until the chimney stops; the lights go out later", function()
-		expect.truthy(GameOverScene.smoking(2.1, CFG))
-		expect.falsy(GameOverScene.smoking(2.2, CFG))
+	t.test("lightsOut: the red beacons go out at LightsOutSeconds", function()
 		expect.falsy(GameOverScene.lightsOut(3.7, CFG))
 		expect.truthy(GameOverScene.lightsOut(3.8, CFG))
 	end)
 
-	t.test("dropOffset: not there before its time, falls from DropHeight, lands at 0", function()
-		expect.equal(GameOverScene.dropOffset(4.0, 4.3, CFG), nil)
-		expect.near(GameOverScene.dropOffset(4.3, 4.3, CFG) :: number, 22)
-		local mid = GameOverScene.dropOffset(4.55, 4.3, CFG) :: number
-		expect.truthy(mid > 0 and mid < 22)
-		expect.near(GameOverScene.dropOffset(4.8, 4.3, CFG) :: number, 0, 1e-6)
-		expect.near(GameOverScene.dropOffset(30, 4.3, CFG) :: number, 0, 1e-6)
-	end)
-
-	t.test("dropOffset never goes under the ground (a small bounce stays above 0)", function()
-		for i = 0, 40 do
-			local h = GameOverScene.dropOffset(4.3 + i * 0.05, 4.3, CFG) :: number
-			expect.truthy(h >= 0)
+	t.test("tugPose: far off and hidden at first, then flies in and stops at its hitch (offset 0)", function()
+		local hidden, shown0 = GameOverScene.tugPose(2.4, CFG)
+		expect.falsy(shown0)
+		expect.near(dist(hidden, CFG.Closing.TugFrom), 0, 1e-4)
+		local start, shown1 = GameOverScene.tugPose(2.5, CFG)
+		expect.truthy(shown1)
+		expect.near(dist(start, CFG.Closing.TugFrom), 0, 1e-4)
+		local there = GameOverScene.tugPose(5, CFG)
+		expect.near(there.Magnitude, 0, 1e-4)
+		expect.near(GameOverScene.tugPose(30, CFG).Magnitude, 0, 1e-4)
+		local last = start
+		for i = 1, 50 do
+			local p = GameOverScene.tugPose(2.5 + i * 0.05, CFG)
+			expect.truthy(dist(p, last) < 40) -- quick but no jumps
+			last = p
 		end
 	end)
 
-	local GATE = Vector3.new(28, 5, -79)
+	t.test("cableShown: the cable is on from CableSeconds", function()
+		expect.falsy(GameOverScene.cableShown(5.1, CFG))
+		expect.truthy(GameOverScene.cableShown(5.2, CFG))
+	end)
 
-	t.test("closingCamera: at the gate, looking past it at the station, until the pull-back", function()
-		local p0, look0 = GameOverScene.closingCamera(0, CFG, GATE)
-		expect.near(dist(p0, GATE + CFG.Closing.CameraOffset), 0, 1e-4)
-		expect.near(dist(look0, GATE + CFG.Closing.LookOffset), 0, 1e-4)
-		local p1 = GameOverScene.closingCamera(6.4, CFG, GATE)
+	t.test("towOffset: still until TowAtSeconds, then toward Earth, starting gently, never past TowDistance", function()
+		expect.near(GameOverScene.towOffset(5.7, CFG).Magnitude, 0)
+		local early = GameOverScene.towOffset(6.3, CFG)
+		local later = GameOverScene.towOffset(15, CFG)
+		expect.truthy(early.Magnitude < 5) -- a gentle start
+		expect.truthy(later.Magnitude > 100)
+		expect.near(later.Unit:Dot(CFG.EarthPosition.Unit), 1, 1e-4)
+		expect.truthy(GameOverScene.towOffset(1000, CFG).Magnitude <= 600 + 1e-3)
+		local last = Vector3.zero
+		for i = 1, 600 do
+			local p = GameOverScene.towOffset(i * 0.05, CFG)
+			expect.truthy(dist(p, last) < 10)
+			last = p
+		end
+	end)
+
+	t.test("closingCamera: the close shot until the pull-back", function()
+		local p0, look0 = GameOverScene.closingCamera(0, CFG)
+		expect.near(dist(p0, CFG.Closing.CameraOffset), 0, 1e-4)
+		expect.near(dist(look0, CFG.Closing.LookOffset), 0, 1e-4)
+		local p1 = GameOverScene.closingCamera(6.4, CFG)
 		expect.near(dist(p1, p0), 0, 1e-4)
 	end)
 
-	t.test("closingCamera: ends in the same wide circling shot as the other endings", function()
-		local p = GameOverScene.closingCamera(10, CFG, GATE)
-		expect.near(Vector2.new(p.X, p.Z).Magnitude, 560, 1)
-		expect.near(p.Y, 210, 1)
-		local mid = GameOverScene.closingCamera(8.25, CFG, GATE)
-		local d = Vector2.new(mid.X, mid.Z).Magnitude
-		expect.truthy(d > Vector2.new(GATE.X + 16, GATE.Z - 42).Magnitude and d < 560)
+	t.test("closingCamera: ends at FollowCamera, looking at the towed ship; no jumps", function()
+		local p, look = GameOverScene.closingCamera(12, CFG)
+		expect.near(dist(p, CFG.Closing.FollowCamera), 0, 1e-3)
+		expect.near(dist(look, GameOverScene.towOffset(12, CFG)), 0, 1e-3)
+		local lastP, lastL = GameOverScene.closingCamera(0, CFG)
+		for i = 1, 400 do
+			local q, l = GameOverScene.closingCamera(i * 0.05, CFG)
+			expect.truthy(dist(q, lastP) < 15 and dist(l, lastL) < 15)
+			lastP, lastL = q, l
+		end
 	end)
 
-	t.test("closingCamera: broken gate point falls back to the station's front", function()
-		local p = GameOverScene.closingCamera(0, CFG, nil)
-		expect.truthy(p.Z < 0) -- in front of the station
-	end)
-	-- bankruptcy (user, 2026-12-07): no lullaby and no "DAY N COMPLETE" screen; straight to the
-	-- station's gate with the bail-out window, then the closing
-	t.test("closingTime: stands at 0 while the bail-out window waits, then counts from the shift's end", function()
-		expect.equal(GameOverScene.closingTime(12, nil), 0)
-		expect.equal(GameOverScene.closingTime(12, 10), 2)
-		expect.equal(GameOverScene.closingTime(9, 10), 0)
-	end)
-	-- the bankrupt evening (user, 2026-12-07): first the station from above, then the camera flies to
-	-- the gate, then the bail-out window pops up
-	t.test("approachCamera: from high above the station down to the gate shot", function()
-		local gate = Vector3.new(28, 5, -78)
-		local p0, l0 = GameOverScene.approachCamera(0, CFG, gate)
+	-- the bankrupt evening: first the ship from high above, then the camera flies down to the close shot
+	t.test("approachCamera: from high above the ship down to the close shot", function()
+		local p0, l0 = GameOverScene.approachCamera(0, CFG)
 		expect.near(p0.Y, 320, 0.01)
-		expect.truthy(Vector2.new(p0.X, p0.Z).Magnitude <= 61) -- right above, a little in front
-		expect.truthy(l0.Y < 50) -- looks down at the station
-		local closePos, closeLook = GameOverScene.closingCamera(0, CFG, gate)
-		local p1, l1 = GameOverScene.approachCamera(3.5, CFG, gate)
+		expect.truthy(Vector2.new(p0.X, p0.Z).Magnitude <= 61) -- right above, a little to the side
+		expect.truthy(l0.Y < 50) -- looks down at the ship
+		local closePos, closeLook = GameOverScene.closingCamera(0, CFG)
+		local p1, l1 = GameOverScene.approachCamera(3.5, CFG)
 		expect.truthy(dist(p1, closePos) < 0.01 and dist(l1, closeLook) < 0.01)
-		local p2 = GameOverScene.approachCamera(9, CFG, gate)
+		local p2 = GameOverScene.approachCamera(9, CFG)
 		expect.truthy(dist(p2, closePos) < 0.01)
-		local mid = GameOverScene.approachCamera(1.75, CFG, gate)
+		local mid = GameOverScene.approachCamera(1.75, CFG)
 		expect.truthy(mid.Y < 320 and mid.Y > closePos.Y)
-		local pn = GameOverScene.approachCamera(0, CFG, nil) -- no gate part: still above the station
-		expect.near(pn.Y, 320, 0.01)
 	end)
 end

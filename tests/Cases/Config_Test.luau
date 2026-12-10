@@ -1081,41 +1081,58 @@ return function(t)
 		expect.equal(Config.Economy.ForecastAlarmSeconds, 120) -- the money forecast turns red in the last 2 min
 	end)
 
-	-- The game-over scene (user, 2026-12-02): about 7 s until the stats, the stage far from the map.
+	-- The game-over scene (user, 2026-12-02; the ship in space 2026-12-10): about 7 s until the stats,
+	-- the stage far from the map.
 	t.test("game-over scene: about 7 s of intro, timings positive", function()
 		local cfg = Config.GameOver
-		for _, key in { "WarningSeconds", "BlastSeconds", "PullbackSeconds", "ShakeSeconds", "FlashSeconds",
-			"RingSeconds", "CloudGrowSeconds", "CloudHeatSeconds", "SmokeLifeSeconds", "SmokeEverySeconds", "OrbitDegreesPerSecond" } do
+		for _, key in { "WarningSeconds", "BlastSeconds", "PullbackSeconds", "ShakeSeconds", "FlashSeconds", "RingSeconds",
+			"DriftSeconds", "BreakSeparation", "FireballGrowSeconds", "FireballSize", "SparkLifeSeconds", "SparkEverySeconds",
+			"OrbitDegreesPerSecond" } do
 			expect.truthy(type(cfg[key]) == "number" and cfg[key] > 0)
+		end
+		expect.truthy(cfg.FireballSeconds > cfg.FireballGrowSeconds)
+		expect.truthy(typeof(cfg.BlastPoint) == "Vector3" and typeof(cfg.EarthPosition) == "Vector3")
+		expect.truthy(cfg.EarthPosition.Magnitude > 1000) -- far behind the ship
+		for _, f in cfg.FireSpots do
+			expect.truthy((f.Side == -1 or f.Side == 1) and typeof(f.Spot) == "Vector3")
 		end
 		local GameOverScene = require(game:GetService("ReplicatedStorage").Shared.GameOverScene)
 		local intro = GameOverScene.introSeconds(cfg)
 		expect.truthy(intro >= 6 and intro <= 8)
 	end)
 
-	-- The bankrupt ending (user, 2026-12-07): the station is closed, about 10 s until the stats
-	-- the training's demo STATION BANKRUPT window (user, 2026-12-07): made-up numbers with a debt
+	-- the training's demo SHIP BANKRUPT window (user, 2026-12-07): made-up numbers with a debt
 	t.test("Tutorial.BankruptDemo: numbers that end in a debt", function()
 		local d = Config.Tutorial.BankruptDemo
 		expect.truthy(d.Money >= 0 and d.Earned >= 0)
 		expect.truthy(d.Fine > d.Money + d.Earned)
 	end)
 
-	t.test("game-over scene: the closing's timings are in order", function()
+	-- Bankrupt (user, 2026-12-10): the lights go out, a tug flies in and tows the ship home; ~10 s to the stats
+	t.test("game-over scene: the towing's timings are in order", function()
 		local c = Config.GameOver.Closing
 		expect.truthy(c.WindowsStartSeconds > 0 and c.WindowStepSeconds > 0)
-		expect.truthy(c.SmokeStopSeconds < c.LightsOutSeconds)
-		expect.truthy(c.LightsOutSeconds <= c.SignSeconds and c.SignSeconds < c.ChainSeconds)
-		expect.truthy(c.ChainSeconds + c.DropSeconds <= c.PullbackAtSeconds)
-		expect.truthy(c.DropHeight > 0 and c.PullbackSeconds > 0)
-		expect.truthy(typeof(c.CameraOffset) == "Vector3" and typeof(c.LookOffset) == "Vector3")
-		expect.truthy(typeof(c.ChimneyTop) == "Vector3")
-		-- the flight from above to the gate before the bail-out window (a short part of the evening)
+		expect.truthy(c.EngineOffSeconds >= 0 and c.EngineFadeSeconds > 0)
+		expect.truthy(c.TugArriveAtSeconds + c.TugArriveSeconds <= c.CableSeconds) -- hooked once it is there
+		expect.truthy(c.CableSeconds <= c.TowAtSeconds and c.TowAtSeconds <= c.PullbackAtSeconds)
+		expect.truthy(c.TowDistance > 0 and c.TowSeconds > 0 and c.PullbackSeconds > 0)
+		for _, key in { "CameraOffset", "LookOffset", "FollowCamera", "TugFrom" } do
+			expect.truthy(typeof(c[key]) == "Vector3")
+		end
+		-- the flight from above to the close shot before the bail-out window (a short part of the evening)
 		expect.truthy(c.ApproachSeconds > 0 and c.ApproachSeconds <= 6)
 		expect.truthy(c.TopHeight > 100 and c.TopBack >= 0)
 		local GameOverScene = require(game:GetService("ReplicatedStorage").Shared.GameOverScene)
 		local intro = GameOverScene.introSeconds(Config.GameOver, "Bankrupt")
 		expect.truthy(intro >= 8 and intro <= 12)
+	end)
+
+	-- OutOfFuel (user, 2026-12-10): the engine sputters out, red windows, the ship drifts away
+	t.test("game-over scene: out of fuel sputters, turns red and drifts", function()
+		local d = Config.GameOver.Dark
+		expect.truthy(d.SputterSeconds > 0 and d.RedSeconds >= d.SputterSeconds * 0.5)
+		expect.truthy(d.DriftDistance > 0 and d.DriftSeconds > 0 and d.RollDegreesPerSecond >= 0)
+		expect.truthy(typeof(d.DriftDirection) == "Vector3" and d.DriftDirection.Magnitude > 0)
 	end)
 
 	t.test("game-over scene: the stage is far from the map, the camera ends further out than it starts", function()
@@ -1124,14 +1141,16 @@ return function(t)
 		expect.truthy(cfg.WideDistance > cfg.CloseDistance)
 		expect.truthy(type(cfg.SetModel) == "string" and cfg.SetModel ~= "")
 		expect.truthy(cfg.AtmosphereDensity >= 0 and cfg.AtmosphereDensity < 0.3) -- thinner than the place's haze
+		-- the stage lit at the place's midnight
+		expect.truthy(typeof(cfg.OutdoorAmbient) == "Color3" and type(cfg.ExposureCompensation) == "number")
 		-- small parts beyond ~500 studs are not drawn at lower graphics quality: keep the camera close
 		expect.truthy(cfg.StageScale > 0 and cfg.StageScale <= 1)
 		expect.truthy(cfg.WideDistance * cfg.StageScale < 350)
 	end)
 
-	t.test("game-over scene: sounds are asset ids", function()
+	t.test("game-over scene: sounds and the Earth picture are asset ids", function()
 		local cfg = Config.GameOver
-		for _, key in { "ExplosionSoundId", "FireSoundId", "SirenSoundId" } do
+		for _, key in { "ExplosionSoundId", "FireSoundId", "SirenSoundId", "EarthImageId" } do
 			expect.truthy(type(cfg[key]) == "string" and string.match(cfg[key], "^rbxassetid://%d+$") ~= nil)
 		end
 	end)

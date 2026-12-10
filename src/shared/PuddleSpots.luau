@@ -10,20 +10,20 @@
 local PuddleSpots = {}
 
 PuddleSpots.Spots = table.freeze({
-	-- the ship (2026-12-10). Decks: main floor top y 1, the engine pit -11, the engineering deck -28.
+	-- the ship (1.5x, 2026-12-10). Decks: main floor top y 1, the engine pit -17, the engineering deck -42.
 	-- Engine room pit, south of the engine core (clear of the fuel panel and the ramp)
-	table.freeze({ Id = "EngineCore", Kind = "Toxic", Position = Vector3.new(60, -11, 11) }),
+	table.freeze({ Id = "EngineCore", Kind = "Toxic", Position = Vector3.new(90, -17, 16.5) }),
 	-- Engineering deck, in front of the coolant pump on the east wall
-	table.freeze({ Id = "EngineeringCooling", Kind = "Water", Position = Vector3.new(70, -28, -10) }),
+	table.freeze({ Id = "EngineeringCooling", Kind = "Water", Position = Vector3.new(105, -42, -15) }),
 	-- Under leaking pipes (the map has a rusty clamp with LeakSpot = this id right above each spot;
 	-- it drips while the puddle lies there, PuddleServer)
-	table.freeze({ Id = "LifeSupportLeak", Kind = "Water", Position = Vector3.new(-34, 1, 16) }), -- life support
-	table.freeze({ Id = "CorridorLeak", Kind = "Water", Position = Vector3.new(-64, 1, 0) }), -- the spine corridor by the crew quarters
-	table.freeze({ Id = "RecyclingLeak", Kind = "Toxic", Position = Vector3.new(4, 1, 24) }), -- recycling
-	table.freeze({ Id = "EngineWestLeak", Kind = "Toxic", Position = Vector3.new(50, -11, -12) }), -- engine pit, west of the core
+	table.freeze({ Id = "LifeSupportLeak", Kind = "Water", Position = Vector3.new(-51, 1, 24) }), -- life support
+	table.freeze({ Id = "CorridorLeak", Kind = "Water", Position = Vector3.new(-96, 1, 0) }), -- the spine corridor by the crew quarters
+	table.freeze({ Id = "RecyclingLeak", Kind = "Toxic", Position = Vector3.new(6, 1, 36) }), -- recycling
+	table.freeze({ Id = "EngineWestLeak", Kind = "Toxic", Position = Vector3.new(75, -17, -18) }), -- engine pit, west of the core
 })
 
 -- The mop lying on the toilet room floor (between the sink and the stalls), every round.
-PuddleSpots.MopStart = CFrame.new(-92, 1.4, 12)
+PuddleSpots.MopStart = CFrame.new(-138, 1.4, 18)
 
 return table.freeze(PuddleSpots)

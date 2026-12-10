@@ -97,6 +97,7 @@ return function(t)
 		local bottom = board.Position.Y - board.Size.Y / 2
 		local wheel = props.Valve2
 		expect.truthy(bottom > wheel.Position.Y + wheel.Size.Y / 2) -- the wheel stays free
-		expect.truthy(screen.Position.Y < -16) -- low, not up at the ceiling
+		-- low, not up at the ceiling (the ship's engineering deck: floor -42, ceiling -18)
+		expect.truthy(screen.Position.Y < -30)
 	end)
 end

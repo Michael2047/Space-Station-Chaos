@@ -181,12 +181,13 @@ Config.Lighting = table.freeze({
 			Brightness = 0.7,
 			Shadows = true,
 		}),
-		-- reactor hall: dimmer, the blue core glow and the amber beacons stand out
+		-- reactor hall: dimmer, the blue core glow and the amber beacons stand out. Range: the ship's
+		-- engine room is 39 studs from the ceiling lamps down to the pit floor
 		Reactor = table.freeze({
 			Color = Color3.fromRGB(255, 186, 120),
 			LampColor = Color3.fromRGB(255, 205, 150),
 			Brightness = 0.4,
-			Range = 32,
+			Range = 44,
 			Shadows = true,
 		}),
 		-- living quarters and kitchenette: the warmest
@@ -196,12 +197,12 @@ Config.Lighting = table.freeze({
 			Brightness = 0.8,
 			Shadows = false,
 		}),
-		-- basement: dim orange work lamps
+		-- basement (the ship's engineering deck, 24 studs high): dim orange work lamps
 		Basement = table.freeze({
 			Color = Color3.fromRGB(255, 145, 70),
 			LampColor = Color3.fromRGB(255, 165, 90),
 			Brightness = 0.5,
-			Range = 22,
+			Range = 28,
 			Shadows = false,
 		}),
 	}),
@@ -1160,8 +1161,9 @@ Config.Minimap = table.freeze({
 	-- Levels, top first. A wall is drawn on a level when it crosses ProbeY; a floor when its top
 	-- is between FloorMinY and FloorMaxY. The player is on the first level with PlayerMinY <= y.
 	Levels = table.freeze({
-		table.freeze({ Name = "Main", ProbeY = 3, FloorMinY = -11.5, FloorMaxY = 12, PlayerMinY = -12 }), -- -12: the engineering deck's ceiling
-		table.freeze({ Name = "Engineering", ProbeY = -26, FloorMinY = -30, FloorMaxY = -20, PlayerMinY = -math.huge }),
+		-- the ship 1.5x (2026-12-10): main floor y 1, the engine pit -17, the engineering deck -42 (ceiling -18)
+		table.freeze({ Name = "Main", ProbeY = 3, FloorMinY = -17.5, FloorMaxY = 12, PlayerMinY = -18 }), -- -18: the engineering deck's ceiling
+		table.freeze({ Name = "Engineering", ProbeY = -38, FloorMinY = -44, FloorMaxY = -34, PlayerMinY = -math.huge }),
 	}),
 	-- where the plan's parts are (Recursive = false: only direct children, not props)
 	Sources = table.freeze({

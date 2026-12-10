@@ -216,7 +216,7 @@ return function(t)
 
 	-- the ship (user, 2026-12-10): the engineering deck is down a vertical ladder in a hatch of the
 	-- engine pit. PathfindingService does not climb it by itself, so a two-way PathfindingLink on the
-	-- ladder carries the arrows' path between the pit floor (-11) and the deck (-28)
+	-- ladder carries the arrows' path between the pit floor (-17) and the deck (-42)
 	t.test("the real map: the ladder down the hatch carries a two-way path link", function()
 		local base = workspace:FindFirstChild("Ship")
 		if base == nil then
@@ -226,13 +226,13 @@ return function(t)
 		expect.truthy(ladder ~= nil and ladder:IsA("TrussPart"))
 		local bottom = ladder.Position.Y - ladder.Size.Y / 2
 		local top = ladder.Position.Y + ladder.Size.Y / 2
-		expect.truthy(bottom <= -27.99 and top >= -9) -- from the deck floor to above the pit floor
+		expect.truthy(bottom <= -41.99 and top >= -15) -- from the deck floor (-42) to above the pit floor (-17)
 		local link = ladder:FindFirstChildOfClass("PathfindingLink")
 		expect.truthy(link ~= nil)
 		expect.truthy((link :: PathfindingLink).IsBidirectional)
 		local a0, a1 = (link :: PathfindingLink).Attachment0, (link :: PathfindingLink).Attachment1
 		expect.truthy(a0 ~= nil and a1 ~= nil)
-		expect.near((a0 :: Attachment).WorldPosition.Y, -11, 0.5)
-		expect.near((a1 :: Attachment).WorldPosition.Y, -28, 0.5)
+		expect.near((a0 :: Attachment).WorldPosition.Y, -17, 0.5)
+		expect.near((a1 :: Attachment).WorldPosition.Y, -42, 0.5)
 	end)
 end

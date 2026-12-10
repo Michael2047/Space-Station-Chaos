@@ -34,23 +34,23 @@ return function(t)
 	t.test("noticeText says how much and how long", function()
 		expect.equal(
 			Bankruptcy.noticeText(1250, 20),
-			"The station is bankrupt! Pay off 1,250 Power Money within 20 s or the shift ends"
+			"The ship is bankrupt! Pay off 1,250 Credits within 20 s or the mission ends"
 		)
 	end)
 
 	t.test("debtText", function()
-		expect.equal(Bankruptcy.debtText(1250), "DEBT: 1,250 Power Money")
+		expect.equal(Bankruptcy.debtText(1250), "DEBT: 1,250 Credits")
 		expect.equal(Bankruptcy.debtText(nil), "DEBT: --")
 	end)
 
 	t.test("countdownText rounds up and never goes below 0", function()
-		expect.equal(Bankruptcy.countdownText(16.2), "The station closes in 17 s")
-		expect.equal(Bankruptcy.countdownText(-3), "The station closes in 0 s")
+		expect.equal(Bankruptcy.countdownText(16.2), "The mission ends in 17 s")
+		expect.equal(Bankruptcy.countdownText(-3), "The mission ends in 0 s")
 		expect.equal(Bankruptcy.countdownText(nil), "")
 	end)
 
 	t.test("paidText", function()
-		expect.equal(Bankruptcy.paidText(), "Debt paid off! The station keeps running")
+		expect.equal(Bankruptcy.paidText(), "Debt paid off! The ship flies on")
 	end)
 
 	-- the buttons: the team money products of the Robux shop, cheapest first
@@ -85,7 +85,7 @@ return function(t)
 	end)
 
 	t.test("offerText", function()
-		expect.equal(Bankruptcy.offerText({ Amount = 1500, Robux = 59 }), "+1,500 Power Money  ·  R$ 59")
+		expect.equal(Bankruptcy.offerText({ Amount = 1500, Robux = 59 }), "+1,500 Credits  ·  R$ 59")
 	end)
 
 	-- where the debt comes from (user, 2026-12-07)

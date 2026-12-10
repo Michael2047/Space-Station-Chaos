@@ -394,18 +394,18 @@ return function(t)
 	-- morningText: the notice when the money is paid
 
 	t.test("morningText shows the pay and why there was a fine", function()
-		expect.equal(Economy.morningText(2, { Earned = 400, Fine = 0, TaskFine = 0, Net = 400 }), "Day 2: +400 Power Money")
+		expect.equal(Economy.morningText(2, { Earned = 400, Fine = 0, TaskFine = 0, Net = 400 }), "Cycle 2: +400 Credits")
 		expect.equal(
 			Economy.morningText(3, { Earned = 250, Fine = 200, TaskFine = 0, Net = 50 }),
-			"Day 3: +250 Power Money, fine -200 for the missed quota"
+			"Cycle 3: +250 Credits, fine -200 for the missed quota"
 		)
 		expect.equal(
 			Economy.morningText(3, { Earned = 400, Fine = 100, TaskFine = 100, Net = 300 }),
-			"Day 3: +400 Power Money, fine -100 for missed tasks"
+			"Cycle 3: +400 Credits, fine -100 for missed tasks"
 		)
 		expect.equal(
 			Economy.morningText(4, { Earned = 1250, Fine = 300, TaskFine = 100, Net = 950 }),
-			"Day 4: +1,250 Power Money, fine -300 for the missed quota and tasks"
+			"Cycle 4: +1,250 Credits, fine -300 for the missed quota and tasks"
 		)
 	end)
 
@@ -507,13 +507,13 @@ return function(t)
 
 	t.test("forecastText with fines the money covers", function()
 		local text, mood = Economy.forecastText(1000, 31, 620)
-		expect.equal(text, "Tonight: +31 - fines 620 = 411")
+		expect.equal(text, "This cycle: +31 - fines 620 = 411")
 		expect.equal(mood, "Fine")
 	end)
 
 	t.test("forecastText when the money will not cover the fines: bankrupt tonight", function()
 		local text, mood = Economy.forecastText(80, 31, 620)
-		expect.equal(text, "Tonight: +31 - fines 620 = -509")
+		expect.equal(text, "This cycle: +31 - fines 620 = -509")
 		expect.equal(mood, "Bankrupt")
 	end)
 
@@ -531,7 +531,7 @@ return function(t)
 	-- the alarm only near the end of the day (user, 2026-12-07): earlier a short quota is normal
 	t.test("forecastText: going bankrupt but plenty of day left is calm (Normal), same text", function()
 		local text, mood = Economy.forecastText(80, 31, 620, 300, 120)
-		expect.equal(text, "Tonight: +31 - fines 620 = -509")
+		expect.equal(text, "This cycle: +31 - fines 620 = -509")
 		expect.equal(mood, "Normal")
 	end)
 

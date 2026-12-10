@@ -44,7 +44,7 @@ return function(t)
 		expect.equal(gui.SizingMode, Enum.SurfaceGuiSizingMode.FixedSize)
 		expect.equal(gui.CanvasSize, Vector2.new(600, 500)) -- the 6 x 5 poster
 		expect.truthy(gui.LightInfluence < 1) -- the room's light does not grey the paper
-		expect.equal(find(gui, "Title").Text, "REACTOR NORMS")
+		expect.equal(find(gui, "Title").Text, "ENGINE NORMS")
 		expect.equal(find(find(gui, "Row1"), "Text").Text, "TEMP: below 600 °C")
 		expect.equal(find(find(gui, "Row2"), "Text").Text, "FUEL: above 30 %")
 		expect.equal(gui:FindFirstChild("Row3", true), nil)

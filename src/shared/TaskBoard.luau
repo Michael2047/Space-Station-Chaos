@@ -55,7 +55,7 @@ function TaskBoard.tilt(index: number): number
 end
 
 function TaskBoard.headerText(day: number?): string
-	return string.format("DAY %s TASKS", if type(day) == "number" then tostring(day) else "?")
+	return string.format("CYCLE %s TASKS", if type(day) == "number" then tostring(day) else "?")
 end
 
 -- The name written under the DONE stamp ("" when no player did it, e.g. the energy quota).

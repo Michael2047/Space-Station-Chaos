@@ -115,8 +115,8 @@ return function(t)
 	-- texts
 
 	t.test("titleText", function()
-		expect.equal(DaySummary.titleText(3), "DAY 3 COMPLETE")
-		expect.equal(DaySummary.titleText(nil), "DAY COMPLETE")
+		expect.equal(DaySummary.titleText(3), "CYCLE 3 COMPLETE")
+		expect.equal(DaySummary.titleText(nil), "CYCLE COMPLETE")
 	end)
 
 	t.test("countText", function()

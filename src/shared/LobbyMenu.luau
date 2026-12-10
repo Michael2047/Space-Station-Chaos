@@ -57,7 +57,7 @@ function LobbyMenu.makeGui(kit: any): Ui
 	local w = kit.makeWindow({
 		GuiName = "LobbyMenuGui",
 		Size = WINDOW,
-		Title = "Shift assignment",
+		Title = "Mission assignment",
 		Tag = "KPP-01",
 		DisplayOrder = 20,
 	})
@@ -79,12 +79,12 @@ function LobbyMenu.makeGui(kit: any): Ui
 	w.Window.ZIndex = 1
 
 	local top = 70
-	label(w.Window, kit, "body", "Welcome to the station, worker!", top, 26, 20)
+	label(w.Window, kit, "body", "Welcome to the spaceport, crew member!", top, 26, 20)
 	label(
 		w.Window,
 		kit,
 		"hint",
-		"New here? Take a safe training shift first. You can replay it any time at the blue TUTORIAL pad.",
+		"New here? Take a safe training mission first. You can replay it any time at the blue TUTORIAL pad.",
 		top + 32,
 		60,
 		16

@@ -49,7 +49,7 @@ function PowerPanelServer.start(setPower: (any) -> number?)
 		return distance ~= nil and distance <= cfg.UseRange
 	end
 	local prompt = Instance.new("ProximityPrompt")
-	prompt.ObjectText = "Reactor power"
+	prompt.ObjectText = "Engine power"
 	prompt.ActionText = "Set power"
 	prompt.MaxActivationDistance = cfg.UseRange
 	prompt.RequiresLineOfSight = false

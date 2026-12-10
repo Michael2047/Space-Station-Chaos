@@ -197,7 +197,7 @@ function Economy.forecastText(money: any, earned: any, fine: any, secondsLeft: a
 		return "+" .. Economy.formatMoney(e) .. " today (paid in the morning)", "Normal"
 	end
 	local left = number(money) + e - f
-	local text = string.format("Tonight: +%s - fines %s = %s", Economy.formatMoney(e), Economy.formatMoney(f), Economy.formatMoney(left))
+	local text = string.format("This cycle: +%s - fines %s = %s", Economy.formatMoney(e), Economy.formatMoney(f), Economy.formatMoney(left))
 	if left >= 0 then
 		return text, "Fine"
 	end
@@ -260,7 +260,7 @@ end
 
 -- The morning notice when the closed day is paid: "Day 3: +400 Power Money, fine -100 for missed tasks".
 function Economy.morningText(day: number, paid: Paid): string
-	local text = string.format("Day %d: +%s Power Money", day, Economy.formatMoney(paid.Earned))
+	local text = string.format("Cycle %d: +%s Credits", day, Economy.formatMoney(paid.Earned))
 	local fine = number(paid.Fine)
 	if fine > 0 then
 		local tasks = number(paid.TaskFine)

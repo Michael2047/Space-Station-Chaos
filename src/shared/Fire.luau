@@ -111,7 +111,7 @@ function Fire.alertText(system: any): string
 	if type(room) == "string" then
 		return "FIRE in the " .. room .. "! Grab a fire extinguisher"
 	end
-	return "FIRE on the station! Grab a fire extinguisher"
+	return "FIRE on the ship! Grab a fire extinguisher"
 end
 
 -- Making a fire hard to miss (FireController, ReactorAlarmController) -----------------------

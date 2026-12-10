@@ -21,7 +21,7 @@ DashboardServer.COLORS = table.freeze({
 function DashboardServer.render(rows: { Telemetry.Row }): string
 	local worst = Telemetry.worstLevel(rows)
 	local lines = {
-		string.format('<b>REACTOR STATUS: <font color="%s">%s</font></b>', DashboardServer.COLORS[worst], string.upper(worst)),
+		string.format('<b>ENGINE STATUS: <font color="%s">%s</font></b>', DashboardServer.COLORS[worst], string.upper(worst)),
 	}
 	for _, row in rows do
 		table.insert(lines, string.format('%s: <font color="%s">%s</font>', row.Label, DashboardServer.COLORS[row.Level], row.Text))
@@ -56,7 +56,7 @@ function DashboardServer.screenText(state: { [string]: any }): string
 		return string.format('<font color="%s">NO SIGNAL</font>', DashboardServer.COLORS.Danger)
 	end
 	local worst = Telemetry.worstLevel(Telemetry.buildDashboard(state, Config.Reactor))
-	return string.format('REACTOR\n<font color="%s">%s</font>', DashboardServer.COLORS[worst], string.upper(worst))
+	return string.format('ENGINE\n<font color="%s">%s</font>', DashboardServer.COLORS[worst], string.upper(worst))
 end
 
 -- The computer's E window (STATUS / CHECK tabs) is ReactorCheckServer.

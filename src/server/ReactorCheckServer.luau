@@ -44,7 +44,7 @@ local ReactorCheckServer = {}
 -- The "Open" prompt of the reactor computer (no hold). A prompt already on the monitor is reused.
 function ReactorCheckServer.makePrompt(monitor: BasePart, cfg: any): ProximityPrompt
 	local prompt = monitor:FindFirstChildOfClass("ProximityPrompt") or Instance.new("ProximityPrompt")
-	prompt.ObjectText = "Reactor Computer"
+	prompt.ObjectText = "Engine Computer"
 	prompt.ActionText = "Open"
 	prompt.HoldDuration = 0
 	prompt.MaxActivationDistance = cfg.UseRange
@@ -228,7 +228,7 @@ function ReactorCheckServer.start(day: DayApi, reactor: ReactorApi)
 		session.LastWrong = now
 		session.Rows = newRows()
 		remote:FireClient(player, "Wrong", view(session.Rows), wrong, cfg.HeatPenalty)
-		notice:FireAllClients(string.format("Reactor check failed: core +%d °C", cfg.HeatPenalty))
+		notice:FireAllClients(string.format("Engine check failed: core +%d °C", cfg.HeatPenalty))
 	end)
 
 	-- NO SIGNAL: the readings are gone, open checklists close

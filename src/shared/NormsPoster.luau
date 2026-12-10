@@ -300,7 +300,7 @@ function NormsPoster.build(part: BasePart, rows: { Row }): SurfaceGui
 	hazardBand(paper, "BottomBand", paperHeight - BAND, paperWidth)
 
 	local titlePlate = plate(paper, "TitlePlate", 8, 58)
-	local title = text(titlePlate, "Title", "REACTOR NORMS", FONT_TITLE, 28)
+	local title = text(titlePlate, "Title", "ENGINE NORMS", FONT_TITLE, 28)
 	title.AutomaticSize = Enum.AutomaticSize.X
 	title.Size = UDim2.fromScale(0, 1)
 	title.ZIndex = 3

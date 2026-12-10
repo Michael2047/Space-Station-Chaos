@@ -73,15 +73,15 @@ return function(t)
 	local FLIGHT = { KmPerMJ = 10 }
 
 	t.test("morningText: only on a new tier, says what got harder and the plan in km", function()
-		expect.equal(Difficulty.morningText(4, D, FLIGHT), "Day 4: HARD! Faster wear, hotter rods, more fires. Plan ~440,000 km, +1 mandatory task")
-		expect.equal(Difficulty.morningText(7, D, FLIGHT), "Day 7: VERY HARD! Faster wear, hotter rods, more fires. Plan ~530,000 km")
-		expect.equal(Difficulty.morningText(13, D, FLIGHT), "Day 13: NIGHTMARE! Faster wear, hotter rods, more fires. Plan ~700,000 km, +1 mandatory task")
+		expect.equal(Difficulty.morningText(4, D, FLIGHT), "Cycle 4: HARD! Faster wear, hotter cells, more fires. Plan ~440,000 km, +1 mandatory task")
+		expect.equal(Difficulty.morningText(7, D, FLIGHT), "Cycle 7: VERY HARD! Faster wear, hotter cells, more fires. Plan ~530,000 km")
+		expect.equal(Difficulty.morningText(13, D, FLIGHT), "Cycle 13: NIGHTMARE! Faster wear, hotter cells, more fires. Plan ~700,000 km, +1 mandatory task")
 		expect.equal(Difficulty.morningText(1, D, FLIGHT), nil)
 		expect.equal(Difficulty.morningText(5, D, FLIGHT), nil)
 	end)
 
 	t.test("morningText: no GJ for players; without a flight config no plan at all", function()
 		expect.equal(string.find(Difficulty.morningText(4, D, FLIGHT) :: string, "GJ", 1, true), nil)
-		expect.equal(Difficulty.morningText(7, D, nil), "Day 7: VERY HARD! Faster wear, hotter rods, more fires.")
+		expect.equal(Difficulty.morningText(7, D, nil), "Cycle 7: VERY HARD! Faster wear, hotter cells, more fires.")
 	end)
 end

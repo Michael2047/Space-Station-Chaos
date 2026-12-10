@@ -61,7 +61,7 @@ function Carry.itemLabel(item: Instance, config: any): string
 	local kind = item:GetAttribute("ItemKind")
 	if kind == "FuelRod" then
 		local fuel = config.FuelTypes[item:GetAttribute("FuelType")] or config.FuelTypes.U235
-		local name = fuel.Name .. " rod"
+		local name = fuel.Name .. " Cell"
 		if item:GetAttribute("Spent") == true then
 			return "Spent " .. name
 		end

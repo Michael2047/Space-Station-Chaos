@@ -139,11 +139,11 @@ end
 -- (working or spent) can be taken out with E.
 function ReactorServer.slotLook(status: string): { ActionText: string, PromptEnabled: boolean }
 	if status == "Active" then
-		return { ActionText = "Remove rod", PromptEnabled = true }
+		return { ActionText = "Remove cell", PromptEnabled = true }
 	elseif status == "Spent" then
-		return { ActionText = "Remove spent rod", PromptEnabled = true }
+		return { ActionText = "Remove spent cell", PromptEnabled = true }
 	end
-	return { ActionText = "Bring a fresh rod", PromptEnabled = false }
+	return { ActionText = "Bring a fresh cell", PromptEnabled = false }
 end
 
 -- The rod in a slot: sticks out of the panel toward the players (3/4 of it outside), its length
@@ -256,7 +256,7 @@ end
 -- The "Open" prompt of the reactor panel (no hold). A prompt already there is reused.
 function ReactorServer.makeTerminalPrompt(panel: BasePart): ProximityPrompt
 	local prompt = panel:FindFirstChildOfClass("ProximityPrompt") or Instance.new("ProximityPrompt")
-	prompt.ObjectText = "Reactor Panel"
+	prompt.ObjectText = "Engine Panel"
 	prompt.ActionText = "Open"
 	prompt.HoldDuration = 0
 	prompt.MaxActivationDistance = Config.ReactorSim.TerminalUseRange
@@ -534,7 +534,7 @@ function ReactorServer.start(day: DayApi, items: ItemServer.Api, award: ((Player
 				boom.Parent = workspace
 			end
 		end
-		notice:FireAllClients("MELTDOWN: reactor " .. string.lower(reason) .. " too high!")
+		notice:FireAllClients("MELTDOWN: engine " .. string.lower(reason) .. " too high!")
 		day.endRound("Meltdown") -- the new round's dayStarted(1) resets the reactor (below)
 		exploded = false
 		refreshSlots()

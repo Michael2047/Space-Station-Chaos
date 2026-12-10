@@ -59,12 +59,12 @@ function Difficulty.morningText(day: any, d: any, flight: any?): string?
 		table.insert(harder, "faster wear")
 	end
 	if now.Heat > before.Heat then
-		table.insert(harder, "hotter rods")
+		table.insert(harder, "hotter cells")
 	end
 	if now.Fire > before.Fire then
 		table.insert(harder, "more fires")
 	end
-	local text = string.format("Day %d: %s!", n, now.Name)
+	local text = string.format("Cycle %d: %s!", n, now.Name)
 	if #harder > 0 then
 		local list = table.concat(harder, ", ")
 		text ..= " " .. string.upper(string.sub(list, 1, 1)) .. string.sub(list, 2) .. "."

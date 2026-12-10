@@ -51,7 +51,7 @@ end
 -- The task panel top to bottom: the day, the mandatory tasks, the optional tasks.
 function Hud.taskRows(day: any, tasks: { DayCycle.ShownTask }): { Row }
 	local rows: { Row } = {
-		{ Kind = "Day", Text = "Day " .. (if isFinite(day) then tostring(day) else "?") },
+		{ Kind = "Day", Text = "Cycle " .. (if isFinite(day) then tostring(day) else "?") },
 	}
 	local function section(title: string, mandatory: boolean)
 		table.insert(rows, { Kind = "Header", Text = title })
@@ -99,7 +99,7 @@ function Hud.taskSummary(day: any, tasks: { DayCycle.ShownTask }?): string
 			end
 		end
 	end
-	return string.format("Day %s   Tasks %d/%d", if isFinite(day) then tostring(day) else "?", done, total)
+	return string.format("Cycle %s   Tasks %d/%d", if isFinite(day) then tostring(day) else "?", done, total)
 end
 
 -- The hint in the task panel's corner: "[T] Hide" while open, "[T] Show" while folded. On a phone

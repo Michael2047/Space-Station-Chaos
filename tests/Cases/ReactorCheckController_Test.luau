@@ -135,7 +135,7 @@ return function(t)
 
 	t.test("checkMessage explains why there is no checklist", function()
 		expect.truthy(string.find(ReactorCheckController.checkMessage("Checked"), "checked today", 1, true))
-		expect.truthy(string.find(ReactorCheckController.checkMessage("NoShift"), "shift", 1, true))
+		expect.truthy(string.find(ReactorCheckController.checkMessage("NoShift"), "mission", 1, true))
 		expect.equal(ReactorCheckController.checkMessage("Check"), "")
 		expect.equal(ReactorCheckController.checkMessage(nil), "")
 	end)

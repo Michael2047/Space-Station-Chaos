@@ -67,7 +67,7 @@ function LeaderboardBoard.build(part: BasePart, title: string, count: number): U
 	local body = frame(gui, "Body", UDim2.fromScale(0, 0), UDim2.fromScale(1, 1), Palette.Outline)
 	local plate = frame(body, "Plate", UDim2.fromScale(0.02, 0.015), UDim2.fromScale(0.96, 0.97), Palette.PanelDark)
 	hazardStripe(plate, UDim2.fromScale(0, 0), UDim2.fromScale(1, 0.035))
-	text(plate, "Header", UDim2.fromScale(0.05, 0.05), UDim2.fromScale(0.9, 0.05), Palette.Muted, BOLD).Text = "BEST SHIFTS"
+	text(plate, "Header", UDim2.fromScale(0.05, 0.05), UDim2.fromScale(0.9, 0.05), Palette.Muted, BOLD).Text = "BEST MISSIONS"
 	local titleLabel = text(plate, "Title", UDim2.fromScale(0.05, 0.1), UDim2.fromScale(0.9, 0.09), Palette.HazardYellow, HEAVY)
 	titleLabel.Text = title
 

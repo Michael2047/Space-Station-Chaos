@@ -32,7 +32,7 @@ end
 
 function Bankruptcy.noticeText(debt: number, seconds: number): string
 	return string.format(
-		"The station is bankrupt! Pay off %s Power Money within %d s or the shift ends",
+		"The ship is bankrupt! Pay off %s Credits within %d s or the mission ends",
 		Economy.formatMoney(debt),
 		seconds
 	)
@@ -42,7 +42,7 @@ function Bankruptcy.debtText(debt: any): string
 	if not isNumber(debt) then
 		return "DEBT: --"
 	end
-	return "DEBT: " .. Economy.formatMoney(debt) .. " Power Money"
+	return "DEBT: " .. Economy.formatMoney(debt) .. " Credits"
 end
 
 -- Rounded up: 0 s only when the time is really over.
@@ -50,7 +50,7 @@ function Bankruptcy.countdownText(secondsLeft: any): string
 	if not isNumber(secondsLeft) then
 		return ""
 	end
-	return string.format("The station closes in %d s", math.max(0, math.ceil(secondsLeft - 1e-9)))
+	return string.format("The mission ends in %d s", math.max(0, math.ceil(secondsLeft - 1e-9)))
 end
 
 -- Where the debt comes from (in the window): "Balance 80 + earned 210 - fines 620 = -330".
@@ -98,7 +98,7 @@ function Bankruptcy.coveringOffer(offers: { any }, debt: any): number?
 end
 
 function Bankruptcy.paidText(): string
-	return "Debt paid off! The station keeps running"
+	return "Debt paid off! The ship flies on"
 end
 
 -- The buttons: team money products that exist on Roblox (ProductId ~= 0), smallest amount first.
@@ -120,7 +120,7 @@ function Bankruptcy.offers(cfg: any): { RobuxShop.Product }
 end
 
 function Bankruptcy.offerText(product: any): string
-	return string.format("+%s Power Money  ·  %s", Economy.formatMoney(product.Amount), RobuxShop.priceText(product.Robux))
+	return string.format("+%s Credits  ·  %s", Economy.formatMoney(product.Amount), RobuxShop.priceText(product.Robux))
 end
 
 -- The training's demo window (Config.Tutorial.BankruptDemo): made-up numbers, the whole bail-out time.
@@ -139,7 +139,7 @@ function Bankruptcy.demoView(demo: any, seconds: number): { [string]: number }
 end
 
 function Bankruptcy.demoHint(seconds: number): string
-	return string.format("Training demo: nothing is bought here. In a real shift the team has %d s to pay, or the station closes.", seconds)
+	return string.format("Training demo: nothing is bought here. In a real mission the team has %d s to pay, or the mission ends.", seconds)
 end
 
 return Bankruptcy

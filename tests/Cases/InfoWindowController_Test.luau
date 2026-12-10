@@ -18,7 +18,7 @@ return function(t)
 		expect.equal(WINDOWS.Diagnostics.Remote, "DiagnosticsEvent")
 		expect.equal(WINDOWS.Diagnostics.Title, "Maintenance diagnostics")
 		expect.equal(WINDOWS.ReactorTerminal.Remote, "ReactorTerminalEvent")
-		expect.equal(WINDOWS.ReactorTerminal.Title, "Reactor terminal")
+		expect.equal(WINDOWS.ReactorTerminal.Title, "Engine terminal")
 		expect.truthy(WINDOWS.Diagnostics.GuiName ~= WINDOWS.ReactorTerminal.GuiName)
 	end)
 

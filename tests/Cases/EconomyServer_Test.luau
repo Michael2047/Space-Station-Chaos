@@ -142,9 +142,9 @@ return function(t)
 				{ Name = "HARD", Wear = 1.5, Heat = 1.2, Fire = 0.35, Quota = 44000, MandatoryPicks = 2 },
 			},
 		}
-		local list = EconomyServer.morningNotices(4, "Day 4: +300 Power Money", D)
+		local list = EconomyServer.morningNotices(4, "Cycle 4: +300 Credits", D)
 		expect.equal(#list, 2)
-		expect.equal(list[1].Text, "Day 4: +300 Power Money")
+		expect.equal(list[1].Text, "Cycle 4: +300 Credits")
 		expect.equal(list[1].Delay, 0)
 		expect.equal(list[1].Seconds, nil)
 		expect.truthy(string.find(list[2].Text, "HARD", 1, true) ~= nil)
@@ -155,7 +155,7 @@ return function(t)
 		expect.equal(#alone, 1)
 		expect.equal(alone[1].Delay, 0)
 		-- no new tier: only the money
-		expect.equal(#EconomyServer.morningNotices(5, "Day 5: +1 Power Money", D), 1)
+		expect.equal(#EconomyServer.morningNotices(5, "Cycle 5: +1 Credits", D), 1)
 		expect.equal(#EconomyServer.morningNotices(5, nil, D), 0)
 	end)
 

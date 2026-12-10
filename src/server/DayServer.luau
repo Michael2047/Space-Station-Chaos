@@ -347,7 +347,7 @@ function DayServer.start(tired: TiredApi?, lobby: LobbyApi?): Api
 			elseif decision == "GetUp" then
 				getUp(player)
 			elseif decision == "TooEarly" then
-				notice:FireClient(player, "You can sleep when the day timer runs out")
+				notice:FireClient(player, "You can sleep when the cycle timer runs out")
 			elseif decision == "Occupied" then
 				notice:FireClient(player, "This bed is taken")
 			end
@@ -628,7 +628,7 @@ function DayServer.start(tired: TiredApi?, lobby: LobbyApi?): Api
 					if not bedtimeAnnounced and not bedsOpen then -- training: the tutorial says it
 						bedtimeAnnounced = true
 						notice:FireAllClients(
-							string.format("The day is over! Go to bed (%d s)", Config.Day.BedtimeSeconds)
+							string.format("The cycle is over! Go to bed (%d s)", Config.Day.BedtimeSeconds)
 						)
 					end
 					local alive = alivePlayers()
@@ -653,7 +653,7 @@ function DayServer.start(tired: TiredApi?, lobby: LobbyApi?): Api
 		skip.Name = "DayStudioSkip"
 		skip.OnInvoke = function(secondsLeft: number): string
 			if changingDay then
-				return "the day is changing"
+				return "the cycle is changing"
 			end
 			dayEndsAt, bedtimeEndsAt = DayServer.skipTimes(workspace:GetServerTimeNow(), secondsLeft, Config.Day.BedtimeSeconds)
 			bedtimeAnnounced = false

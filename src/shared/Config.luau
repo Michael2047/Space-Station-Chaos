@@ -514,31 +514,31 @@ Config.Tutorial = table.freeze({
 	Steps = table.freeze({
 		-- the HUD tour
 		-- the tour texts: the user's own (2026-12-09); "" = the page is its title alone
-		tour("Welcome", "WELCOME TO THE STATION", "", {}),
+		tour("Welcome", "WELCOME ABOARD", "", {}),
 		tour("TourTasks", "TODAY'S TASKS", "Click or press [T] to open task list", { "Tasks" }),
-		tour("TourTimer", "DAY TIMER", "Shows the time before day ends", { "Timer" }),
+		tour("TourTimer", "CYCLE TIMER", "Shows the time before the cycle ends", { "Timer" }),
 		tour("TourMinimap", "MINIMAP", "", { "Minimap" }),
 		tour("TourHealth", "HEALTH", "", { "Health" }),
 		tour("TourRadiation", "RADIATION", "Increases while near radioactive items.", { "Radiation" }),
-		tour("TourSleep", "TIREDNESS", "Builds up during the shift - sleep or sit on the couch to reduce it.", { "Sleep" }),
+		tour("TourSleep", "TIREDNESS", "Builds up during the mission - sleep or sit on the couch to reduce it.", { "Sleep" }),
 		tour("TourInventory", "INVENTORY", "", { "Inventory" }),
 		tour("TourMoney", "TEAM MONEY", "Shared money for your team, spend it wisely.", { "Money" }),
 		-- bankruptcy (user, 2026-12-07): the forecast line under the money; a demo window after sleeping
-		tour("TourBankrupt", "BANKRUPTCY", "If you don't complete mandatory tasks and have no money left when the shift ends, you will go bankrupt and lose.", { "Money" }),
+		tour("TourBankrupt", "BANKRUPTCY", "If you don't complete mandatory tasks and have no money left when the mission ends, you will go bankrupt and lose.", { "Money" }),
 		-- the missions: every mandatory task of the game (Tasks below), in the order of the route.
 		-- Look (user, 2026-12-07): the object to use is outlined while its step is on, never after
-		step("GoPoster", "Your first mission: check the reactor. Follow the glowing arrows to the bridge.", "Reach", NORMS_POSTER, nil, NORMS_POSTER),
-		step("Poster", "This poster shows the NORMS: the safe range of every reactor reading. Remember them: on the reactor computer you compare the real readings with these ranges.", "Next", NORMS_POSTER, nil, NORMS_POSTER),
-		step("CheckReactor", "Press E at the reactor computer, open CHECK and mark every reading OK (inside the norms) or WARN (outside). A wrong answer heats the reactor up.", "Task:CheckReactor", "Bridge.ReactorMonitor", nil, "Bridge.ReactorMonitor"),
-		step("Power", "This is the control desk. Lower the reactor's power when it gets too hot, raise it to make more energy.", "Next", nil, nil, "Bridge.ControlDesk"),
+		step("GoPoster", "Your first mission: check the engine. Follow the glowing arrows to the bridge.", "Reach", NORMS_POSTER, nil, NORMS_POSTER),
+		step("Poster", "This poster shows the NORMS: the safe range of every engine reading. Remember them: on the engine computer you compare the real readings with these ranges.", "Next", NORMS_POSTER, nil, NORMS_POSTER),
+		step("CheckReactor", "Press E at the engine computer, open CHECK and mark every reading OK (inside the norms) or WARN (outside). A wrong answer heats the engine up.", "Task:CheckReactor", "Bridge.ReactorMonitor", nil, "Bridge.ReactorMonitor"),
+		step("Power", "This is the control desk. Lower the engine's power when it gets too hot, raise it to make more energy.", "Next", nil, nil, "Bridge.ControlDesk"),
 		step("Cameras", "Mission: inspect all cameras. Press E at the camera monitor and look through every camera.", "Task:InspectCameras", "Bridge.CctvMonitor", nil, "Bridge.CctvMonitor"),
-		step("TakeRod", "Mission: load a fresh fuel rod. Fuel rods burn out: take a fresh one from the rack in the engine room (left mouse button).", "HoldRod", "Rooms.EngineRoom.Props.FuelRodRack", nil, "Rooms.EngineRoom.Props.FuelRodRack"),
-		step("InsertRod", "Carry the rod to the fuel panel by the reactor: it goes into a free slot by itself.", "Rod", "EngineCore.FuelRodPanel", nil, "EngineCore.FuelRodPanel"),
+		step("TakeRod", "Mission: load a fresh fuel cell. Fuel cells burn out: take a fresh one from the rack in the engine room (left mouse button).", "HoldRod", "Rooms.EngineRoom.Props.FuelRodRack", nil, "Rooms.EngineRoom.Props.FuelRodRack"),
+		step("InsertRod", "Carry the cell to the fuel panel by the engine: it goes into a free slot by itself.", "Rod", "EngineCore.FuelRodPanel", nil, "EngineCore.FuelRodPanel"),
 		step("Pressure", "Mission: calibrate the pressure. The pressure is too high! Go down the ladder to the Engineering Deck and release it at the pressure regulator.", "Pressure", "Rooms.EngineeringDeck.Props.PressureRegulator", "HighPressure", "Rooms.EngineeringDeck.Props.PressureRegulator"),
 		step("Diagnostics", "Mission: check engineering diagnostics. Press E at the diagnostics computer on the Engineering Deck.", "Task:CheckDiagnostics", "Rooms.EngineeringDeck.Props.DiagnosticsScreen", nil, "Rooms.EngineeringDeck.Props.DiagnosticsScreen"),
-		step("Energy", "Mission: fly the cycle's distance. The reactor's energy moves the ship all the time; the task list shows how far it has flown. More power flies faster.", "Task:ProduceEnergy", "EngineCore.FuelRodPanel"),
+		step("Energy", "Mission: fly the cycle's distance. The engine's energy moves the ship all the time; the task list shows how far it has flown. More power flies faster.", "Task:ProduceEnergy", "EngineCore.FuelRodPanel"),
 		-- the lessons: what the station throws at you
-		step("Valve", "Every mission is done! A few more things to know. Open the valve on the Engineering Deck: keep the needle in the moving green zone until the bar is full. It cools the reactor.", "Valve", "Rooms.EngineeringDeck.Props.Valve1", nil, "Rooms.EngineeringDeck.Props.Valve1"),
+		step("Valve", "Every mission is done! A few more things to know. Open the valve on the Engineering Deck: keep the needle in the moving green zone until the bar is full. It cools the engine.", "Valve", "Rooms.EngineeringDeck.Props.Valve1", nil, "Rooms.EngineeringDeck.Props.Valve1"),
 		-- no locker suit step (user, 2026-12-09): the wash step only says where the suits are
 		-- the shower: only its head and button outlined (user, 2026-12-09: not the drain or the curtain)
 		step("Wash", "Your body got radiation (the RAD bar). Wash it off in a shower: press its button. You can get Hazmat suits in the locker here.", "Washed", "Rooms.Decontamination.Props.Showers.ShowerSW", "Irradiate", {
@@ -549,11 +549,11 @@ Config.Tutorial = table.freeze({
 		-- the shower, the rod onto the rack. The team gets OrderMoney first (it starts with none)
 		-- Buy: the shop window lights up these items and their tabs (user, 2026-12-09)
 		withBuy(
-			step("Order", "Order a Hazmat suit and a fuel rod at the ordering terminal.", "Ordered", "Rooms.CargoBay.Props.OrderingTerminal", "OrderMoney", "Rooms.CargoBay.Props.OrderingTerminal"),
+			step("Order", "Order a Hazmat suit and a fuel cell at the ordering terminal.", "Ordered", "Rooms.CargoBay.Props.OrderingTerminal", "OrderMoney", "Rooms.CargoBay.Props.OrderingTerminal"),
 			{ "HazmatSuit", "U235" }
 		),
 		step("SuitUp", "Wait for the delivery box to drop, then click to open it. Put on the Hazmat suit (E).", "SuitOn", "Rooms.CargoBay.Props.DeliveryPlatform", nil, "Rooms.CargoBay.Props.DeliveryPlatform"),
-		step("RackRod", "Bring the fuel rod to the fuel rod stand in the engine room.", "Racked", "Rooms.EngineRoom.Props.FuelRodRack", nil, "Rooms.EngineRoom.Props.FuelRodRack"),
+		step("RackRod", "Bring the fuel cell to the fuel cell stand in the engine room.", "Racked", "Rooms.EngineRoom.Props.FuelRodRack", nil, "Rooms.EngineRoom.Props.FuelRodRack"),
 		-- the box itself outlined too (user, 2026-12-09): TutorialServer tags it with WasteTag
 		step("Package", "Put the box on the conveyor belt and pull the lever.", "Sealed", "Rooms.Recycling.Props.ConveyorLever", "SpawnWaste", {
 			"Tag:TutorialWaste",
@@ -1231,7 +1231,7 @@ Config.Items = table.freeze({
 	-- Inventory: E picks it up into the inventory (Config.Inventory); it can still be carried with the mouse.
 	Kinds = table.freeze({
 		-- named by its fuel type; carried standing up, like it hangs on the wall rack
-		FuelRod = table.freeze({ Label = "Fuel rod", Heavy = false, HoldUpright = true }),
+		FuelRod = table.freeze({ Label = "Fuel cell", Heavy = false, HoldUpright = true }),
 		HazmatSuit = table.freeze({ Label = "Hazmat suit", Heavy = false }),
 		-- a dead player's body (DeathServer marks it): dragged by the torso, limbs dangling.
 		-- Dangles: no turning with the holder. NoLabel: no floating name. NoStore: never into a
@@ -1382,10 +1382,10 @@ Config.Puddles = table.freeze({
 -- Fuel rod types. Burn: how many times longer than a basic rod (Config.FuelRods.BurnSeconds) it lasts;
 -- power and heat are the same for every type.
 Config.FuelTypes = table.freeze({
-	-- Short: shown above the reactor slot ("U-238  64%")
-	U235 = table.freeze({ Name = "Uranium 235", Short = "U-235", Burn = 1 }),
-	U238 = table.freeze({ Name = "Uranium 238", Short = "U-238", Burn = 2 }),
-	Pu239 = table.freeze({ Name = "Plutonium", Short = "Pu-239", Burn = 3.5 }),
+	-- Name: the item label ("Deuterium Cell 64%"). Short: shown above the engine slot ("D2  64%")
+	U235 = table.freeze({ Name = "Hydrogen", Short = "H2", Burn = 1 }),
+	U238 = table.freeze({ Name = "Deuterium", Short = "D2", Burn = 2 }),
+	Pu239 = table.freeze({ Name = "Antimatter", Short = "AM", Burn = 3.5 }),
 })
 
 -- Ordering terminal in the Storage Warehouse: goods cost Power Money and drop onto the delivery
@@ -1398,9 +1398,9 @@ Config.Shop = table.freeze({
 	Sections = table.freeze({ "Fuel", "Medicine", "Food", "Tools" }), -- upgrades have their own terminal (Config.Upgrades)
 	-- Item: the item kind (Config.Items.Kinds) that is delivered
 	Catalog = table.freeze({
-		table.freeze({ Id = "U235", Section = "Fuel", Name = "Uranium 235", Price = 60, Item = "FuelRod", FuelType = "U235", Description = "Basic fuel rod. Burns 8 min." }),
-		table.freeze({ Id = "U238", Section = "Fuel", Name = "Uranium 238", Price = 110, Item = "FuelRod", FuelType = "U238", Description = "Burns twice as long (200 %)." }),
-		table.freeze({ Id = "Pu239", Section = "Fuel", Name = "Plutonium", Price = 180, Item = "FuelRod", FuelType = "Pu239", Description = "Burns 3.5 times as long (350 %)." }),
+		table.freeze({ Id = "U235", Section = "Fuel", Name = "Hydrogen Cell", Price = 60, Item = "FuelRod", FuelType = "U235", Description = "Basic fuel cell. Burns 8 min." }),
+		table.freeze({ Id = "U238", Section = "Fuel", Name = "Deuterium Cell", Price = 110, Item = "FuelRod", FuelType = "U238", Description = "Burns twice as long (200 %)." }),
+		table.freeze({ Id = "Pu239", Section = "Fuel", Name = "Antimatter Cell", Price = 180, Item = "FuelRod", FuelType = "Pu239", Description = "Burns 3.5 times as long (350 %)." }),
 		table.freeze({ Id = "Tablets", Section = "Medicine", Name = "Tablets", Price = 40, Item = "Tablets", Description = "Halves the radiation on your body." }),
 		table.freeze({ Id = "Bandage", Section = "Medicine", Name = "Bandage", Price = 30, Item = "Bandage", Description = "Restores 30 % of health." }),
 		table.freeze({ Id = "Adrenaline", Section = "Medicine", Name = "Adrenaline shot", Price = 60, Item = "Adrenaline", Description = "Removes all negative effects (not radiation)." }),
@@ -1435,9 +1435,9 @@ Config.RobuxShop = table.freeze({
 		robuxProduct({ Id = "Adrenaline", Section = "Items", Kind = "Item", ShopId = "Adrenaline", Name = "Adrenaline shot", Description = "Removes tiredness, +10 % speed for 60 s.", Robux = 10, ProductId = 3740774295 }),
 		robuxProduct({ Id = "Tablets", Section = "Items", Kind = "Item", ShopId = "Tablets", Name = "Tablets", Description = "Halves the radiation on your body.", Robux = 5, ProductId = 3740774318 }),
 		robuxProduct({ Id = "Bandage", Section = "Items", Kind = "Item", ShopId = "Bandage", Name = "Bandage", Description = "Restores 30 % of health.", Robux = 5, ProductId = 3740774436 }),
-		robuxProduct({ Id = "TeamMoney500", Section = "Team", Kind = "Money", Amount = 500, Name = "+500 Power Money", Description = "For the whole team, right now.", Robux = 25, ProductId = 3740774452 }),
-		robuxProduct({ Id = "TeamMoney1500", Section = "Team", Kind = "Money", Amount = 1500, Name = "+1500 Power Money", Description = "For the whole team, right now.", Robux = 59, ProductId = 3740774499 }),
-		robuxProduct({ Id = "ExpressFuel", Section = "Team", Kind = "Fuel", ShopId = "Pu239", Name = "Express Plutonium", Description = "A Plutonium rod drops into the Cargo Bay now. Free for the team.", Robux = 25, ProductId = 3740774523 }),
+		robuxProduct({ Id = "TeamMoney500", Section = "Team", Kind = "Money", Amount = 500, Name = "+500 Credits", Description = "For the whole team, right now.", Robux = 25, ProductId = 3740774452 }),
+		robuxProduct({ Id = "TeamMoney1500", Section = "Team", Kind = "Money", Amount = 1500, Name = "+1500 Credits", Description = "For the whole team, right now.", Robux = 59, ProductId = 3740774499 }),
+		robuxProduct({ Id = "ExpressFuel", Section = "Team", Kind = "Fuel", ShopId = "Pu239", Name = "Express Antimatter", Description = "An Antimatter Cell drops into the Cargo Bay now. Free for the team.", Robux = 25, ProductId = 3740774523 }),
 		robuxProduct({ Id = "Cleanup", Section = "Team", Kind = "Cleanup", Name = "Radiation cleanup", Description = "Radiation and tiredness gone for the whole team.", Robux = 29, ProductId = 3740774543 }),
 	}),
 	QueueSeconds = 1, -- how often a waiting purchase (dead buyer, day changing) is tried again
@@ -1552,10 +1552,10 @@ Config.Tasks = table.freeze({
 	Fixed = table.freeze({
 		-- the cycle's plan in km for players (user, 2026-12-10); the quota stays MJ inside
 		table.freeze({ Id = "ProduceEnergy", Title = "Fly the cycle's distance", Mandatory = true }),
-		mandatoryTask("CheckReactor", "Check the reactor"),
+		mandatoryTask("CheckReactor", "Check the engine"),
 	}),
 	MandatoryPool = table.freeze({
-		mandatoryTask("LoadFuelRod", "Load a fresh fuel rod"), -- a rod carried into a reactor slot
+		mandatoryTask("LoadFuelRod", "Load a fresh fuel cell"), -- a rod carried into a reactor slot
 		mandatoryTask("CalibratePressure", "Calibrate the pressure"), -- the pressure regulator mini game won
 		mandatoryTask("CheckDiagnostics", "Check engineering diagnostics"), -- the diagnostics computer opened
 		mandatoryTask("InspectCameras", "Inspect all cameras"), -- every camera seen at the CCTV monitor

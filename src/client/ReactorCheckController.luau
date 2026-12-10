@@ -164,7 +164,7 @@ function ReactorCheckController.makeGui(phone: boolean?): Ui
 	local panel = PanelKit.makeWindow({
 		GuiName = "ReactorCheckGui",
 		Size = L.Window,
-		Title = "Reactor computer",
+		Title = "Engine computer",
 		Tag = "RX-1 MON",
 		Phone = onPhone,
 	})
@@ -252,9 +252,9 @@ end
 -- Why the CHECK tab has no checklist ("Checked" / "NoShift"); "" when it has one.
 function ReactorCheckController.checkMessage(state: any): string
 	if state == "Checked" then
-		return "The reactor is checked today."
+		return "The engine is checked today."
 	elseif state == "NoShift" then
-		return "No shift running. The check opens when the shift starts."
+		return "No mission running. The check opens when the mission starts."
 	end
 	return ""
 end
@@ -467,7 +467,7 @@ function ReactorCheckController.start()
 			PanelKit.setState(ui.Window, "error")
 			PanelKit.flashError(ui.Window)
 			ui.Status.Text = string.format(
-				"WRONG: %s mistake(s)! Reactor +%s °C. New readings...",
+				"WRONG: %s mistake(s)! Engine +%s °C. New readings...",
 				tostring(if type(wrong) == "number" then wrong else "?"),
 				tostring(if type(heat) == "number" then heat else "?")
 			)
@@ -482,8 +482,8 @@ function ReactorCheckController.start()
 		elseif kind == "Done" and ui.Gui.Enabled then
 			token += 1
 			local myToken = token
-			ui.Status.Text = "REACTOR CHECKED"
-			PanelKit.showStamp(ui.Window, "Reactor checked")
+			ui.Status.Text = "ENGINE CHECKED"
+			PanelKit.showStamp(ui.Window, "Engine checked")
 			task.delay(DONE_SHOW, function()
 				if token == myToken then
 					closeWindow(false)

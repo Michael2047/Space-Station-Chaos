@@ -116,7 +116,7 @@ return function(t)
 	end)
 
 	t.test("resultText explains a failed purchase", function()
-		expect.equal(Upgrades.resultText("NotEnoughMoney"), "Not enough Power Money")
+		expect.equal(Upgrades.resultText("NotEnoughMoney"), "Not enough Credits")
 		expect.equal(Upgrades.resultText("Maxed"), "Already at the top level")
 		expect.equal(Upgrades.resultText("Offline"), "OFFLINE: no power")
 		expect.equal(Upgrades.resultText("Unknown"), "Unknown upgrade")

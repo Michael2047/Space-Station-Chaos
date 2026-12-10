@@ -283,10 +283,10 @@ return function(t)
 	-- doneText: the notice everyone sees when a task is done
 
 	t.test("doneText names the task, the player and the reward", function()
-		expect.equal(DayTasks.doneText("Mop up a puddle", "Bob", 40), "Task done: Mop up a puddle (Bob) +40 Power Money")
+		expect.equal(DayTasks.doneText("Mop up a puddle", "Bob", 40), "Task done: Mop up a puddle (Bob) +40 Credits")
 		expect.equal(DayTasks.doneText("Check the reactor", "Bob", 0), "Task done: Check the reactor (Bob)")
 		expect.equal(DayTasks.doneText("Produce the energy quota", nil, 0), "Task done: Produce the energy quota")
-		expect.equal(DayTasks.doneText("Sell sealed waste", nil, 40), "Task done: Sell sealed waste +40 Power Money")
+		expect.equal(DayTasks.doneText("Sell sealed waste", nil, 40), "Task done: Sell sealed waste +40 Credits")
 	end)
 
 	-- forAction: which day task an action of another system finishes (MVP actions like "Rod")

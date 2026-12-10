@@ -162,7 +162,7 @@ function DayTasks.doneText(title: string, playerName: string?, reward: number): 
 		text ..= " (" .. playerName .. ")"
 	end
 	if money(reward) > 0 then
-		text ..= string.format(" +%d Power Money", math.floor(reward))
+		text ..= string.format(" +%d Credits", math.floor(reward))
 	end
 	return text
 end

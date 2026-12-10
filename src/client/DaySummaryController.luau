@@ -45,7 +45,7 @@ local LABELS = {
 	Mandatory = "Mandatory tasks",
 	Optional = "Optional tasks",
 	Quota = "Energy quota",
-	Mvp = "MVP of the day",
+	Mvp = "MVP of the cycle",
 	Earnings = "Earnings",
 }
 
@@ -220,7 +220,7 @@ local function makeRow(parent: Instance, kind: string): Frame
 		unit.Position = UDim2.new(1, -12, 0.5, 2)
 		unit.Size = UDim2.fromOffset(44, 30)
 		unit.TextXAlignment = Enum.TextXAlignment.Left
-		unit.Text = "PM"
+		unit.Text = "CR"
 	end
 	return row
 end
@@ -386,7 +386,7 @@ function DaySummaryController.makeScreen(clockTemplate: Model?): Screen
 	title.TextStrokeTransparency = 0
 	title.ZIndex = 3
 
-	local made = PanelKit.makeWindow({ GuiName = "DaySummaryPanel", Size = Vector2.new(PANEL_WIDTH, 200), Title = "Shift report", Fit = false })
+	local made = PanelKit.makeWindow({ GuiName = "DaySummaryPanel", Size = Vector2.new(PANEL_WIDTH, 200), Title = "Mission report", Fit = false })
 	local window = made.Window
 	made.Close:Destroy() -- nothing to close: the next morning ends the screen
 	window.AnchorPoint = Vector2.new(0.5, 0)
@@ -539,8 +539,8 @@ function DaySummaryController.fill(screen: Screen, view: DaySummary.View): { Fra
 	local rows = screen.Rows
 	screen.Headline.Text = DaySummary.titleText(view.Day)
 	screen.WindowTitle.Text = if view.Day ~= nil
-		then string.format("SHIFT REPORT · DAY %d", view.Day)
-		else "SHIFT REPORT"
+		then string.format("MISSION REPORT · CYCLE %d", view.Day)
+		else "MISSION REPORT"
 
 	find(rows.Mandatory, "Icon").Image = if view.MandatoryOk then cfg.CheckImage else cfg.CrossImage
 
@@ -765,7 +765,7 @@ function DaySummaryController.start()
 	local found = ReplicatedStorage:WaitForChild(Config.DaySummary.ClockModel, 10)
 	local template: Model? = if found and found:IsA("Model") then found else nil
 	if template == nil then
-		warn("[DaySummary] no " .. Config.DaySummary.ClockModel .. " model in ReplicatedStorage, the end-of-day screen has no clock")
+		warn("[DaySummary] no " .. Config.DaySummary.ClockModel .. " model in ReplicatedStorage, the end-of-cycle screen has no clock")
 	end
 	local screen = DaySummaryController.makeScreen(template)
 	screen.Gui.Parent = player:WaitForChild("PlayerGui")

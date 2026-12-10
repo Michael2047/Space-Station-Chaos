@@ -567,7 +567,44 @@ return function(t)
 		for _, fuel in Config.FuelTypes do
 			expect.equal(type(fuel.Short), "string")
 		end
-		expect.equal(Config.FuelTypes.U238.Short, "U-238")
+		expect.equal(Config.FuelTypes.U238.Short, "D2")
+	end)
+
+	-- Stage 2 (user, 2026-12-10): space fuel by tier, the ids stay (U235 basic, U238 x2, Pu239 x3.5)
+	t.test("fuel types are space fuel cells: Hydrogen, Deuterium, Antimatter", function()
+		local f = Config.FuelTypes
+		expect.equal(f.U235.Name, "Hydrogen")
+		expect.equal(f.U235.Short, "H2")
+		expect.equal(f.U238.Name, "Deuterium")
+		expect.equal(f.U238.Short, "D2")
+		expect.equal(f.Pu239.Name, "Antimatter")
+		expect.equal(f.Pu239.Short, "AM")
+		expect.equal(Config.Items.Kinds.FuelRod.Label, "Fuel cell")
+		local names = {}
+		for _, entry in Config.Shop.Catalog do
+			names[entry.Id] = entry.Name
+		end
+		expect.equal(names.U235, "Hydrogen Cell")
+		expect.equal(names.U238, "Deuterium Cell")
+		expect.equal(names.Pu239, "Antimatter Cell")
+		local products = {}
+		for _, p in Config.RobuxShop.Products do
+			products[p.Id] = p
+		end
+		expect.equal(products.ExpressFuel.Name, "Express Antimatter")
+		expect.equal(products.TeamMoney500.Name, "+500 Credits")
+		expect.equal(products.TeamMoney1500.Name, "+1500 Credits")
+	end)
+
+	t.test("task titles name the engine and fuel cells", function()
+		local titles = {}
+		for _, list in { Config.Tasks.Fixed, Config.Tasks.MandatoryPool } do
+			for _, def in list do
+				titles[def.Id] = def.Title
+			end
+		end
+		expect.equal(titles.CheckReactor, "Check the engine")
+		expect.equal(titles.LoadFuelRod, "Load a fresh fuel cell")
 	end)
 
 	-- Upgrades are only shown as a preview, nothing can be bought there yet.

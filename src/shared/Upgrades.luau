@@ -100,7 +100,7 @@ function Upgrades.buttonText(decision: string, price: number?): string
 end
 
 local RESULT_TEXT = {
-	NotEnoughMoney = "Not enough Power Money",
+	NotEnoughMoney = "Not enough Credits",
 	Maxed = "Already at the top level",
 	Offline = "OFFLINE: no power",
 	Unknown = "Unknown upgrade",

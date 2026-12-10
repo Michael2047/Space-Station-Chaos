@@ -104,9 +104,9 @@ end
 -- What everyone is told about a team purchase (nil for personal items).
 function RobuxShop.notice(product: Product, buyer: string): string?
 	if product.Kind == "Money" then
-		return string.format("%s gave the team +%d Power Money!", buyer, product.Amount or 0)
+		return string.format("%s gave the team +%d Credits!", buyer, product.Amount or 0)
 	elseif product.Kind == "Fuel" then
-		return buyer .. " ordered an express Plutonium rod: it is in the Cargo Bay!"
+		return buyer .. " ordered an express Antimatter Cell: it is in the Cargo Bay!"
 	elseif product.Kind == "Cleanup" then
 		return buyer .. " paid for a cleanup: radiation and tiredness gone for the whole team!"
 	end

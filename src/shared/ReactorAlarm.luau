@@ -88,9 +88,9 @@ function ReactorAlarm.bannerText(critical: { string }, alarm: boolean, cfg: any)
 		table.insert(names, cfg.Names[stat] or stat:upper())
 	end
 	if #names == 0 then
-		return "REACTOR CRITICAL"
+		return "ENGINE CRITICAL"
 	end
-	return "REACTOR CRITICAL: " .. table.concat(names, ", ")
+	return "ENGINE CRITICAL: " .. table.concat(names, ", ")
 end
 
 -- The siren `elapsed` seconds after the alarm started: SirenOnSeconds of sound, SirenOffSeconds

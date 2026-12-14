@@ -26,6 +26,7 @@ local Difficulty = require(ReplicatedStorage.Shared.Difficulty)
 local Economy = require(ReplicatedStorage.Shared.Economy)
 local Flight = require(ReplicatedStorage.Shared.Flight)
 local GameMode = require(ReplicatedStorage.Shared.GameMode)
+local Storm = require(ReplicatedStorage.Shared.Storm)
 
 local QUOTA_TASK = "ProduceEnergy"
 
@@ -140,6 +141,13 @@ end
 -- (Flight.planKm: past a planet the missing energy gives more km, so the plan grows).
 function EconomyServer.progressText(state: Economy.State, flight: Flight.State, flightCfg: any): string
 	return Flight.progressText(flight.CycleDistance, Flight.planKm(flight, state.Energy, state.Quota, flightCfg))
+end
+
+-- The engine's energy (MJ) for flying in dt seconds, from FacilityState: none in a blackout, less while
+-- the shields are up (stormCfg: Config.Storm).
+function EconomyServer.tickEnergy(facility: Instance, dt: number, stormCfg: any): number
+	local energy = Economy.energyStep(facility:GetAttribute("Power"), dt, facility:GetAttribute("Blackout") == true)
+	return energy * Storm.thrustShare(facility:GetAttribute("ShieldsUp"), stormCfg)
 end
 
 -- One tick's energy (MJ): into the day's quota and into the ship's distance; after the evening (the
@@ -270,9 +278,8 @@ function EconomyServer.start(day: DayApi): Api
 			local dt = now - last
 			last = now
 			if day.isRunning() then
-				local blackout = facility:GetAttribute("Blackout") == true
 				local before = flight.Distance
-				EconomyServer.addEnergy(state, flight, Economy.energyStep(facility:GetAttribute("Power"), dt, blackout), Config.Flight)
+				EconomyServer.addEnergy(state, flight, EconomyServer.tickEnergy(facility, dt, Config.Storm), Config.Flight)
 				for _, text in Flight.flybyTexts(before, flight.Distance, Config.Flight) do
 					notice:FireAllClients(text) -- a planet passed: the ship is faster from now on
 				end

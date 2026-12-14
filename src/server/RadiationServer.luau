@@ -1,7 +1,7 @@
 --!strict
 -- Player radiation on the server. Every Config.Radiation.TickSeconds it adds radiation from zones,
 -- a carried fuel rod, things radiating nearby (hot suits, rods lying around) and the building
--- background while the ventilation is broken (VentilationServer), cleans players
+-- background while the ventilation is broken (VentilationServer), solar storms (StormServer), cleans players
 -- under the shower and hurts fully contaminated bodies. Rules: Shared.Radiation.
 -- Also runs the hazmat suits: the locker hands out folded suit items (and takes clean ones back),
 -- E on a suit item puts it on, G (Remotes.CarryEvent "TakeOffSuit") takes it off anywhere.
@@ -306,11 +306,13 @@ end
 
 export type Api = { body: (Player) -> number?, setBody: (Player, number) -> () }
 
+export type StormApi = { rate: (position: Vector3) -> number }
 export type DeconApi = { isWashed: (position: Vector3) -> boolean }
 
 -- ventilation: nil when there is no ventilation unit on the map (no background then)
 -- decon: the showers (DeconServer); nil = nobody can wash off radiation
-function RadiationServer.start(day: DayApi, items: ItemServer.Api, ventilation: VentilationApi?, decon: DeconApi?): Api
+-- storm: the solar storm's radiation at a place (StormServer), the main source; nil = no storms
+function RadiationServer.start(day: DayApi, items: ItemServer.Api, ventilation: VentilationApi?, decon: DeconApi?, storm: StormApi?): Api
 	local cfg = Config.Radiation
 	local itemsCfg = Config.Items
 	local facility = ReplicatedStorage.FacilityState
@@ -543,7 +545,8 @@ function RadiationServer.start(day: DayApi, items: ItemServer.Api, ventilation: 
 					local rod = RadiationServer.rodKindOf(items.heldBy(player))
 					local inBuilding = brokenFor ~= nil and VentilationServer.isInBuilding(zones, position, Config.Ventilation.ZoneName)
 					local background = Ventilation.backgroundRate(brokenFor, inBuilding, Config.Ventilation)
-					Radiation.absorb(state, (Radiation.exposure(zoneRates, rod, near, cfg) + background) * dt, cfg)
+					local outside = if storm then storm.rate(position) else 0
+					Radiation.absorb(state, (Radiation.exposure(zoneRates, rod, near, cfg) + background + outside) * dt, cfg)
 
 					-- only a shower with its water running washes (DeconServer)
 					if decon and decon.isWashed(position) then

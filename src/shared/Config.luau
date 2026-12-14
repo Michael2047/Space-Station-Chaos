@@ -311,9 +311,9 @@ Config.Ventilation = table.freeze({
 	TrashMinDistance = 0.35, -- where the pieces sit: share of the propeller's radius from its center
 	TrashMaxDistance = 0.75,
 	TrashAngleJitter = 15, -- degrees a piece may be off its even place around the circle
-	BackgroundStart = 0.1, -- % per second in the building right after the breakdown
-	BackgroundPerMinute = 0.1, -- + this much for every minute it stays broken...
-	BackgroundMax = 0.5, -- ...up to this (the reactor hall gives 0.4 on a calm day)
+	BackgroundStart = 0.05, -- % per second in the building right after the breakdown
+	BackgroundPerMinute = 0.05, -- + this much for every minute it stays broken...
+	BackgroundMax = 0.25, -- ...up to this (the reactor hall gives 0.2 on a calm day)
 	ZoneName = "Building", -- Zone attribute of the building zones
 	FanSpinSpeed = 1.5, -- turns per second of the propeller on the map (looks only)
 	-- added to the day's list when the ventilation breaks (not a daily task); the first repair counts
@@ -489,12 +489,13 @@ Config.Flight = table.freeze({
 	-- (gravity assist). Speeds are picked so the next milestone takes ~2-3 cycles at the quota of
 	-- that time (Difficulty tiers): KmPerMJ ~ gap to the next / (2.5 x the cycle's MJ). Order = route
 	-- order; a speed is never lower than the one before (Config_Test).
+	-- Stormy: solar storms come more often near it (Config.Storm).
 	Planets = table.freeze({
 		table.freeze({ Name = "Moon", Distance = 384400, KmPerMJ = 600 }), -- passed early in cycle 2
 		table.freeze({ Name = "Mars", Distance = 54600000, KmPerMJ = 1100 }),
 		table.freeze({ Name = "Asteroid Belt", Distance = 180000000, KmPerMJ = 3100 }),
-		table.freeze({ Name = "Jupiter", Distance = 588000000, KmPerMJ = 4200 }),
-		table.freeze({ Name = "Saturn", Distance = 1200000000, KmPerMJ = 8600 }),
+		table.freeze({ Name = "Jupiter", Distance = 588000000, KmPerMJ = 4200, Stormy = true }),
+		table.freeze({ Name = "Saturn", Distance = 1200000000, KmPerMJ = 8600, Stormy = true }),
 		table.freeze({ Name = "Uranus", Distance = 2600000000, KmPerMJ = 9700 }),
 		table.freeze({ Name = "Neptune", Distance = 4300000000, KmPerMJ = 18300 }),
 		table.freeze({ Name = "Kuiper Belt", Distance = 7500000000, KmPerMJ = 60000 }),
@@ -844,22 +845,23 @@ Config.DaySummary = table.freeze({
 
 -- Player radiation (%, 0..Max) on the body and on the hazmat suit. Rates are % per second.
 -- Zones are invisible parts in Workspace.Ship.RadiationZones with a Zone attribute.
+-- Inside the ship it is weak (user, 2026-12-14: halved): solar storms (Config.Storm) are the main source.
 Config.Radiation = table.freeze({
 	TickSeconds = 0.25, -- how often the server updates every player
 	Max = 100, -- a full suit / a fully contaminated body
 	Zones = table.freeze({
-		ReactorRoom = table.freeze({ Rate = 0.4, FollowsReactor = true }), -- fills a suit in ~4 min on a calm day
-		GarbageRoom = table.freeze({ Rate = 0.15 }), -- ~11 min
+		ReactorRoom = table.freeze({ Rate = 0.2, FollowsReactor = true }), -- fills a suit in ~8 min on a calm day
+		GarbageRoom = table.freeze({ Rate = 0.075 }), -- ~22 min
 	}),
 	ReactorReference = 1.1, -- mSv/h: a normal full reactor (BaseRadiation + 3 rods); the hall gives Rate there
-	ZoneMaxRate = 7.5, -- an overheating reactor makes the hall up to this strong
-	FreshRodRate = 1.6, -- carrying a fresh fuel rod: ~62 s to fill (was 25 s: too fast in playtests)
-	SpentRodRate = 3.2, -- spent fuel is twice as dangerous (~31 s)
+	ZoneMaxRate = 3.75, -- an overheating reactor makes the hall up to this strong
+	FreshRodRate = 0.8, -- carrying a fresh fuel rod: ~2 min to fill
+	SpentRodRate = 1.6, -- spent fuel is twice as dangerous (~1 min)
 	SuitEmitAbove = 80, -- a suit with more than this % radiates around it...
-	SuitEmitRate = 0.1, -- ...this much to every player within...
+	SuitEmitRate = 0.05, -- ...this much to every player within...
 	SuitEmitRange = 8, -- ...this many studs (also the range of fuel rods radiating around)
-	LyingFreshRodRate = 0.1, -- a fresh rod lying around (or held by someone else) radiates this much
-	LyingSpentRodRate = 0.2, -- a spent one twice as much (rods on the rack and in slots do not)
+	LyingFreshRodRate = 0.05, -- a fresh rod lying around (or held by someone else) radiates this much
+	LyingSpentRodRate = 0.1, -- a spent one twice as much (rods on the rack and in slots do not)
 	BodyDamagePerSecond = 2, -- HP lost per second while the body is at Max
 	ShowerCleanPerSecond = 10, -- the decontamination shower cleans the body this fast
 	ShowerRadius = 3, -- studs sideways from a shower head
@@ -871,6 +873,26 @@ Config.Radiation = table.freeze({
 	BarAlarmFrom = 80,
 	BarAlarmPulseSeconds = 0.8, -- dark to red (and as long back)
 	BarAlarmColor = Color3.fromHex("E8413C"), -- Palette.AlarmRed
+})
+
+-- Solar storms (StormServer, rules: Shared.Storm; user, 2026-12-14): radiation from outside, random,
+-- with a warning. Safe in Crew Quarters or behind the shields (the button on the Bridge).
+Config.Storm = table.freeze({
+	CheckSeconds = 0.25,
+	MinGapSeconds = 150, -- calm between storms (and from the morning): random, 2.5-5 min of a 7 min cycle
+	MaxGapSeconds = 300,
+	StormyGapShare = 0.5, -- near Jupiter and Saturn (Config.Flight.Planets Stormy) the calm is this much of it
+	NearShare = 0.25, -- near = within this share of the planet's distance from Earth
+	WarningSeconds = 25, -- to reach Crew Quarters or the Bridge
+	StormSeconds = 30,
+	Rate = 2.5, -- % per second outside the shelter: a whole storm is 75 % of a suit or a body
+	ShelterZone = "Shelter", -- Zone attribute of the shelter's parts in Ship.RadiationZones
+	ShieldSpeedShare = 0.5, -- of the engine's energy left for flying while the shields are up
+	UseRange = 8, -- studs from the shield button
+	ButtonCooldown = 1, -- seconds between two presses (everybody gets a notice)
+	SirenVolume = 0.5, -- the power cut's siren sound, lower
+	SirenSpeed = 0.7,
+	SirenSeconds = 5, -- at the start of the warning
 })
 
 -- Garbage processing (WasteServer): the lever switches the conveyor on and off. A running belt
@@ -1422,7 +1444,7 @@ Config.Puddles = table.freeze({
 	TripSeconds = 2, -- time on the floor
 	Cooldown = 1, -- seconds after getting up before slipping again
 	SlideSpeed = 22, -- studs/s forward when slipping
-	ToxicEmitRate = 0.2, -- % per second a toxic puddle adds to everyone within Config.Radiation.SuitEmitRange
+	ToxicEmitRate = 0.1, -- % per second a toxic puddle adds to everyone within Config.Radiation.SuitEmitRange
 	ToxicDamagePerSecond = 5, -- HP per second while standing in a toxic puddle (none in a hazmat suit)
 	Kinds = table.freeze({
 		Water = table.freeze({ Label = "Water puddle", Toxic = false }),

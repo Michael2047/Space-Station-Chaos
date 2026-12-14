@@ -30,4 +30,16 @@ return function(t)
 		expect.equal(l.Fire, 100)
 		expect.equal(l.Shift, 84)
 	end)
+
+	-- the solar storm's plate (user, 2026-12-14) goes under the others
+	t.test("layout: the storm's plate is the lowest", function()
+		local alone = AlertPlates.layout(false, false, CFG, true)
+		expect.equal(alone.Storm, 58)
+		expect.equal(alone.Shift, 42)
+		local all = AlertPlates.layout(true, true, CFG, true)
+		expect.equal(all.Fire, 100)
+		expect.equal(all.Storm, 142)
+		expect.equal(all.Shift, 126)
+		expect.equal(AlertPlates.layout(true, true, CFG).Storm, nil)
+	end)
 end

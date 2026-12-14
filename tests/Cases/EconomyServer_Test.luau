@@ -223,6 +223,18 @@ return function(t)
 		expect.equal(EconomyServer.progressText(state, flight, route), "27,000 / 26,000 km")
 	end)
 
+	-- the shields (Shared.Storm) take part of the engine's energy: fewer km and less money while up
+	t.test("tickEnergy: the engine's power, less behind the shields, none in a blackout", function()
+		local facility = Instance.new("Folder")
+		facility:SetAttribute("Power", 100)
+		expect.equal(EconomyServer.tickEnergy(facility, 2, { ShieldSpeedShare = 0.5 }), 200)
+		facility:SetAttribute("ShieldsUp", true)
+		expect.equal(EconomyServer.tickEnergy(facility, 2, { ShieldSpeedShare = 0.5 }), 100)
+		facility:SetAttribute("Blackout", true)
+		expect.equal(EconomyServer.tickEnergy(facility, 2, { ShieldSpeedShare = 0.5 }), 0)
+		facility:Destroy()
+	end)
+
 	t.test("addEnergy: nothing after the evening, nothing for broken energy", function()
 		local Economy = require(game:GetService("ReplicatedStorage").Shared.Economy)
 		local Flight = require(game:GetService("ReplicatedStorage").Shared.Flight)

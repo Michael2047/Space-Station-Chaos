@@ -1544,15 +1544,18 @@ return function(t)
 		expect.truthy(a.DisplayOrder > 5) -- the orange screen edges near a fire
 	end)
 	-- playtest: carrying a fuel rod filled the radiation far too fast (a fresh rod 25 s, a spent
-	-- one 12 s). Now about a minute for a fresh rod, half that for a spent one; the zones as before.
-	t.test("carrying a fuel rod fills the radiation in about a minute (spent: half that)", function()
+	-- one 12 s). Solar storms are the main source now (user, 2026-12-14): everything inside the ship is
+	-- half as strong as it was: about 2 minutes for a fresh rod, half that for a spent one.
+	t.test("radiation inside the ship is weak: a fuel rod fills it in about 2 minutes (spent: half that)", function()
 		local r = Config.Radiation
 		local fresh = r.Max / r.FreshRodRate
 		local spent = r.Max / r.SpentRodRate
-		expect.truthy(fresh >= 55 and fresh <= 70)
+		expect.truthy(fresh >= 110 and fresh <= 140)
 		expect.near(spent, fresh / 2, 1e-6)
-		expect.near(r.Zones.ReactorRoom.Rate, 0.4) -- the hall and the garbage room did not change
-		expect.near(r.Zones.GarbageRoom.Rate, 0.15)
+		expect.near(r.Zones.ReactorRoom.Rate, 0.2)
+		expect.near(r.Zones.GarbageRoom.Rate, 0.075)
+		expect.near(Config.Ventilation.BackgroundMax, 0.25)
+		expect.near(Config.Puddles.ToxicEmitRate, 0.1)
 	end)
 	-- difficulty in steps (user, 2026-12-07): every 3 days a harder tier, NIGHTMARE from day 13 for good
 	t.test("Difficulty: 5 tiers of 3 days, each one harder, the user's numbers", function()

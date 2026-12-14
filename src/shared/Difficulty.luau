@@ -47,8 +47,9 @@ end
 
 -- The morning notice on a new tier: "Day 4: HARD! Faster wear, hotter rods, more fires. Plan ~440,000
 -- km, +1 mandatory task"; nil on any other day. flight: Config.Flight (the plan in km for players,
--- user 2026-12-10); without it no plan.
-function Difficulty.morningText(day: any, d: any, flight: any?): string?
+-- user 2026-12-10); without it no plan. distance: km from Earth (past a planet the ship is faster, so
+-- the plan in km is bigger; nil: the start speed).
+function Difficulty.morningText(day: any, d: any, flight: any?, distance: number?): string?
 	if not Difficulty.isNewTier(day, d) then
 		return nil
 	end
@@ -69,7 +70,7 @@ function Difficulty.morningText(day: any, d: any, flight: any?): string?
 		local list = table.concat(harder, ", ")
 		text ..= " " .. string.upper(string.sub(list, 1, 1)) .. string.sub(list, 2) .. "."
 	end
-	local planKm = Flight.kmFromEnergy(now.Quota, flight)
+	local planKm = Flight.kmFromEnergy(now.Quota, flight, distance)
 	if planKm > 0 then
 		text ..= " Plan ~" .. Flight.formatDistance(math.floor(planKm + 0.5))
 	end

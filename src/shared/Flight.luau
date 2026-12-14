@@ -4,10 +4,14 @@
 -- into km. Score of a mission = State.Distance; the cycle's quota is shown in km too.
 -- A mission is also lost when the ship can never move again (isOutOfFuel): the server (FlightServer)
 -- warns and counts down Config.Flight.OutOfFuelSeconds first (watchStep), the HUD shows hudView.
+-- Planets on the route (user, 2026-12-10): honest km (Config.Flight.Planets, in route order). Each
+-- planet reached is passed and speeds the ship up (gravity assist): from then on the energy gives
+-- that planet's KmPerMJ. Flyby only, no landing. HUD: "NEXT: MARS 54.2M km"; cycle screen: routeText.
 
 export type State = {
 	Distance: number, -- km from Earth over the whole mission
 	CycleDistance: number, -- km flown this cycle (for the cycle's quota and summary)
+	PlanKm: number?, -- the cycle's plan (planKm) on the last tick before the quota was met: it stays then
 }
 
 local Flight = {}
@@ -24,22 +28,85 @@ local function kmPerMJ(cfg: any): number
 	return if isFinite(k) and k > 0 then k else 0
 end
 
--- km the ship gets for `mj` of engine energy. 0 for broken, negative or endless energy.
-function Flight.kmFromEnergy(mj: any, cfg: any): number
+export type Planet = { Name: string, Distance: number, KmPerMJ: number? }
+
+-- The valid planets of the route, in config order (a planet needs a name and a positive distance).
+local function planets(cfg: any): { Planet }
+	local out: { Planet } = {}
+	local list = if type(cfg) == "table" then cfg.Planets else nil
+	if type(list) ~= "table" then
+		return out
+	end
+	for _, p in list do
+		if type(p) == "table" and type(p.Name) == "string" and isFinite(p.Distance) and p.Distance > 0 then
+			table.insert(out, p)
+		end
+	end
+	return out
+end
+
+-- km per MJ at `distance` from Earth: the start speed, or the speed of the last planet passed (a
+-- planet with a broken speed keeps the one before). Reached = passed.
+function Flight.speed(distance: any, cfg: any): number
+	local speed = kmPerMJ(cfg)
+	if not isFinite(distance) then
+		return speed
+	end
+	for _, p in planets(cfg) do
+		if distance < p.Distance then
+			break
+		end
+		local k = p.KmPerMJ
+		if isFinite(k) and (k :: number) > 0 then
+			speed = k :: number
+		end
+	end
+	return speed
+end
+
+-- km the ship gets for `mj` of engine energy at `distance` from Earth (nil: the start speed).
+-- 0 for broken, negative or endless energy.
+function Flight.kmFromEnergy(mj: any, cfg: any, distance: any?): number
 	if not isFinite(mj) or mj <= 0 then
 		return 0
 	end
-	local km = mj * kmPerMJ(cfg)
+	local km = mj * Flight.speed(distance, cfg)
 	return if isFinite(km) then km else 0
+end
+
+-- The planets passed going from `before` to `after` km: Distance in (before, after], route order.
+function Flight.passedBetween(before: any, after: any, cfg: any): { Planet }
+	local out: { Planet } = {}
+	if not isFinite(before) or not isFinite(after) or after <= before then
+		return out
+	end
+	for _, p in planets(cfg) do
+		if p.Distance > before and p.Distance <= after then
+			table.insert(out, p)
+		end
+	end
+	return out
+end
+
+-- The first planet not reached yet; nil past the last (or without a route).
+function Flight.nextPlanet(distance: any, cfg: any): Planet?
+	local d = if isFinite(distance) then distance else 0
+	for _, p in planets(cfg) do
+		if p.Distance > d then
+			return p
+		end
+	end
+	return nil
 end
 
 function Flight.newState(): State
 	return { Distance = 0, CycleDistance = 0 }
 end
 
--- Every tick: the engine's energy moves the ship. Returns the km added (never negative).
+-- Every tick: the engine's energy moves the ship, at the speed where it is now. Returns the km
+-- added (never negative).
 function Flight.addEnergy(state: State, mj: any, cfg: any): number
-	local km = Flight.kmFromEnergy(mj, cfg)
+	local km = Flight.kmFromEnergy(mj, cfg, state.Distance)
 	state.Distance += km
 	state.CycleDistance += km
 	return km
@@ -48,6 +115,20 @@ end
 -- A new flight cycle (morning): the cycle's distance starts again, the mission's stays.
 function Flight.startCycle(state: State)
 	state.CycleDistance = 0
+	state.PlanKm = nil
+end
+
+-- The cycle's plan in km (energy, quota: the cycle's MJ). Honest km: what was really flown this cycle
+-- + the missing energy at the speed here, so a planet passed makes the plan longer but never rewrites
+-- the km already flown. Met: the plan it was met with, never above the flown.
+function Flight.planKm(state: State, energy: any, quota: any, cfg: any): number
+	local need = if isFinite(quota) then quota else 0
+	local have = if isFinite(energy) then energy else 0
+	if have >= need then
+		return math.min(state.PlanKm or state.CycleDistance, state.CycleDistance)
+	end
+	local plan = state.CycleDistance + Flight.kmFromEnergy(need - have, cfg, state.Distance)
+	return math.floor(plan + 0.01) -- the sum of many small steps: 349,999.99999 is 350,000
 end
 
 local function groupThousands(n: number): string
@@ -60,7 +141,7 @@ local function groupThousands(n: number): string
 	return text .. out
 end
 
--- "350,000 km", "12.34M km", "2.50B km". Rounds down: the HUD never shows more than was flown.
+-- "350,000 km", "12.34M km", "2.50B km", "40.00T km". Rounds down: the HUD never shows more than was flown.
 function Flight.formatDistance(km: any): string
 	if not isFinite(km) or km <= 0 then
 		return "0 km"
@@ -70,7 +151,9 @@ function Flight.formatDistance(km: any): string
 		return groupThousands(whole) .. " km"
 	end
 	local unit, size = "M", 1e6
-	if whole >= 1e9 then
+	if whole >= 1e12 then
+		unit, size = "T", 1e12
+	elseif whole >= 1e9 then
 		unit, size = "B", 1e9
 	end
 	local hundredths = math.floor(whole / (size / 100)) -- whole units * 100, no float rounding up
@@ -155,13 +238,78 @@ function Flight.cancelText(): string
 	return "Fuel found: the ship flies on"
 end
 
-export type HudView = { Distance: string, Warning: string? }
+-- The HUD line under the distance: "NEXT: MARS 54.22M km"; nil past the last planet.
+function Flight.nextText(distance: any, cfg: any): string?
+	local p = Flight.nextPlanet(distance, cfg)
+	if p == nil then
+		return nil
+	end
+	local d = if isFinite(distance) then distance else 0
+	return "NEXT: " .. string.upper(p.Name) .. " " .. Flight.formatDistance(p.Distance - d)
+end
 
--- What the HUD shows from DayState (Distance, OutOfFuelEndsAt) at server time `now`.
-function Flight.hudView(distance: any, endsAt: any, now: number): HudView
+-- How much faster: "x60", "x1.8" (one decimal below 10, rounded down); nil when not faster.
+function Flight.multiplierText(old: any, new: any): string?
+	if not isFinite(old) or not isFinite(new) or old <= 0 or new <= old then
+		return nil
+	end
+	local m = new / old
+	if m >= 10 then
+		return "x" .. tostring(math.floor(m))
+	end
+	local tenths = math.floor(m * 10 + 1e-9)
+	if tenths % 10 == 0 then
+		return "x" .. tostring(tenths // 10)
+	end
+	return string.format("x%d.%d", tenths // 10, tenths % 10)
+end
+
+-- The notices for the planets passed from `before` to `after` km: "Mars passed! Speed x1.8".
+function Flight.flybyTexts(before: any, after: any, cfg: any): { string }
+	local out: { string } = {}
+	local speed = Flight.speed(before, cfg)
+	for _, p in Flight.passedBetween(before, after, cfg) do
+		local new = Flight.speed(p.Distance, cfg)
+		local times = Flight.multiplierText(speed, new)
+		table.insert(out, if times then string.format("%s passed! Speed %s", p.Name, times) else p.Name .. " passed!")
+		speed = new
+	end
+	return out
+end
+
+-- The cycle screen's route row: "Passed: Moon, Mars · Next: Jupiter in 533.40M km". Passed = this
+-- cycle (the last cycleDistance km). nil without a route or a distance.
+function Flight.routeText(distance: any, cycleDistance: any, cfg: any): string?
+	if not isFinite(distance) or #planets(cfg) == 0 then
+		return nil
+	end
+	local flown = if isFinite(cycleDistance) and cycleDistance > 0 then cycleDistance else 0
+	local parts = {}
+	local names = {}
+	for _, p in Flight.passedBetween(distance - flown, distance, cfg) do
+		table.insert(names, p.Name)
+	end
+	if #names > 0 then
+		table.insert(parts, "Passed: " .. table.concat(names, ", "))
+	end
+	local nextPlanet = Flight.nextPlanet(distance, cfg)
+	if nextPlanet then
+		table.insert(parts, "Next: " .. nextPlanet.Name .. " in " .. Flight.formatDistance(nextPlanet.Distance - distance))
+	else
+		table.insert(parts, "Every milestone passed")
+	end
+	return table.concat(parts, " · ")
+end
+
+export type HudView = { Distance: string, Warning: string?, Next: string? }
+
+-- What the HUD shows from DayState (Distance, OutOfFuelEndsAt) at server time `now`; with the
+-- route (cfg: Config.Flight) also the next planet.
+function Flight.hudView(distance: any, endsAt: any, now: number, cfg: any?): HudView
 	return {
 		Distance = Flight.hudText(distance),
 		Warning = if isFinite(endsAt) then Flight.outOfFuelText(endsAt - now) else nil,
+		Next = if cfg ~= nil then Flight.nextText(distance, cfg) else nil,
 	}
 end
 

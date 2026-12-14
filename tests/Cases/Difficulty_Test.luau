@@ -80,6 +80,12 @@ return function(t)
 		expect.equal(Difficulty.morningText(5, D, FLIGHT), nil)
 	end)
 
+	t.test("morningText: the plan at the ship's speed where it is (past a planet it flies faster)", function()
+		local route = { KmPerMJ = 10, Planets = { { Name = "Moon", Distance = 1000, KmPerMJ = 100 } } }
+		expect.equal(Difficulty.morningText(4, D, route, 1500), "Cycle 4: HARD! Faster wear, hotter cells, more fires. Plan ~4.40M km, +1 mandatory task")
+		expect.equal(Difficulty.morningText(4, D, route, 0), Difficulty.morningText(4, D, FLIGHT))
+	end)
+
 	t.test("morningText: no GJ for players; without a flight config no plan at all", function()
 		expect.equal(string.find(Difficulty.morningText(4, D, FLIGHT) :: string, "GJ", 1, true), nil)
 		expect.equal(Difficulty.morningText(7, D, nil), "Cycle 7: VERY HARD! Faster wear, hotter cells, more fires.")

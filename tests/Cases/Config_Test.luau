@@ -1544,15 +1544,18 @@ return function(t)
 		expect.truthy(a.DisplayOrder > 5) -- the orange screen edges near a fire
 	end)
 	-- playtest: carrying a fuel rod filled the radiation far too fast (a fresh rod 25 s, a spent
-	-- one 12 s). Now about a minute for a fresh rod, half that for a spent one; the zones as before.
-	t.test("carrying a fuel rod fills the radiation in about a minute (spent: half that)", function()
+	-- one 12 s). Solar storms are the main source now (user, 2026-12-14): everything inside the ship is
+	-- half as strong as it was: about 2 minutes for a fresh rod, half that for a spent one.
+	t.test("radiation inside the ship is weak: a fuel rod fills it in about 2 minutes (spent: half that)", function()
 		local r = Config.Radiation
 		local fresh = r.Max / r.FreshRodRate
 		local spent = r.Max / r.SpentRodRate
-		expect.truthy(fresh >= 55 and fresh <= 70)
+		expect.truthy(fresh >= 110 and fresh <= 140)
 		expect.near(spent, fresh / 2, 1e-6)
-		expect.near(r.Zones.ReactorRoom.Rate, 0.4) -- the hall and the garbage room did not change
-		expect.near(r.Zones.GarbageRoom.Rate, 0.15)
+		expect.near(r.Zones.ReactorRoom.Rate, 0.2)
+		expect.near(r.Zones.GarbageRoom.Rate, 0.075)
+		expect.near(Config.Ventilation.BackgroundMax, 0.25)
+		expect.near(Config.Puddles.ToxicEmitRate, 0.1)
 	end)
 	-- difficulty in steps (user, 2026-12-07): every 3 days a harder tier, NIGHTMARE from day 13 for good
 	t.test("Difficulty: 5 tiers of 3 days, each one harder, the user's numbers", function()
@@ -1625,6 +1628,27 @@ return function(t)
 		expect.truthy(Config.Flight.KmPerMJ > 0)
 		local firstQuotaKm = Config.Difficulty.Tiers[1].Quota * Config.Flight.KmPerMJ
 		expect.truthy(firstQuotaKm >= 100000)
+	end)
+
+	-- planets on the route (user, 2026-12-10): honest km in route order, each one at least as fast
+	t.test("flight: the planets are in route order, named, and never slow the ship down", function()
+		local planets = Config.Flight.Planets
+		expect.truthy(type(planets) == "table" and #planets >= 5)
+		expect.equal(planets[1].Name, "Moon")
+		local lastDistance, lastSpeed = 0, Config.Flight.KmPerMJ
+		for _, p in planets do
+			expect.truthy(type(p.Name) == "string" and #p.Name > 0)
+			expect.truthy(p.Distance > lastDistance)
+			expect.truthy(p.KmPerMJ >= lastSpeed)
+			lastDistance, lastSpeed = p.Distance, p.KmPerMJ
+		end
+	end)
+
+	-- the first cycle's plan reaches about the Moon; the Moon is passed early in cycle 2
+	t.test("flight: the Moon is just beyond the first cycle's plan", function()
+		local firstQuotaKm = Config.Difficulty.Tiers[1].Quota * Config.Flight.KmPerMJ
+		local moon = Config.Flight.Planets[1].Distance
+		expect.truthy(moon > firstQuotaKm and moon < 2 * firstQuotaKm)
 	end)
 
 	-- out of fuel (user, 2026-12-10): a warning, then 30 s to find or buy fuel; checked every second or so

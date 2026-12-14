@@ -48,7 +48,16 @@ end, function()
 	tutorial.notify(nil, "Sold")
 end)
 local decon = require(script.DeconServer).start(day)
-local radiation = require(script.RadiationServer).start(day, items, ventilation, decon)
+-- solar storms: radiation from outside, the shield button on the Bridge
+local ship = workspace:WaitForChild("Ship", 10)
+local storm = require(script.StormServer).start({
+	isRunning = function()
+		return day.isRunning() and not day.isRoundOver()
+	end,
+	distance = economy.distance,
+	zones = require(script.RadiationServer).getZones(ship and ship:FindFirstChild("RadiationZones")),
+})
+local radiation = require(script.RadiationServer).start(day, items, ventilation, decon, storm)
 local shop = require(script.ShopServer).start(day, items, economy, function(player: Player, ids: { string })
 	tutorial.ordered(player, ids)
 end)

@@ -258,4 +258,146 @@ return function(t)
 		expect.falsy(Flight.isFuelItem(nil, CATALOG))
 		expect.falsy(Flight.isFuelItem("Small", nil))
 	end)
+	-- planets on the route (user, 2026-12-10): honest km, each milestone passed speeds the ship up
+	-- (gravity assist: KmPerMJ of the last planet passed), a notice when passing, "NEXT:" on the HUD
+
+	local ROUTE = {
+		KmPerMJ = 10,
+		Planets = {
+			{ Name = "Moon", Distance = 1000, KmPerMJ = 100 },
+			{ Name = "Mars", Distance = 50000, KmPerMJ = 250 },
+			{ Name = "Jupiter", Distance = 1000000, KmPerMJ = 250 }, -- no speed-up here
+		},
+	}
+
+	t.test("formatDistance shortens trillions", function()
+		expect.equal(Flight.formatDistance(4e13), "40.00T km")
+		expect.equal(Flight.formatDistance(1.239e12), "1.23T km")
+	end)
+
+	t.test("speed: the start speed before the first planet, then the last planet passed", function()
+		expect.equal(Flight.speed(0, ROUTE), 10)
+		expect.equal(Flight.speed(999, ROUTE), 10)
+		expect.equal(Flight.speed(1000, ROUTE), 100) -- reached counts as passed
+		expect.equal(Flight.speed(49999, ROUTE), 100)
+		expect.equal(Flight.speed(2e6, ROUTE), 250)
+	end)
+
+	t.test("speed: no planets or broken input give the start speed; broken entries are skipped", function()
+		expect.equal(Flight.speed(5000, { KmPerMJ = 10 }), 10)
+		expect.equal(Flight.speed(nil, ROUTE), 10)
+		expect.equal(Flight.speed(0 / 0, ROUTE), 10)
+		local broken = { KmPerMJ = 10, Planets = { { Name = "Moon", Distance = 1000, KmPerMJ = -5 }, "junk", { Distance = 2000, KmPerMJ = 50 } } }
+		expect.equal(Flight.speed(5000, broken), 10) -- a bad speed keeps the one before; no name = no planet
+		expect.equal(Flight.speed(5000, nil), 0)
+	end)
+
+	t.test("kmFromEnergy at a distance uses the speed there", function()
+		expect.equal(Flight.kmFromEnergy(10, ROUTE, 0), 100)
+		expect.equal(Flight.kmFromEnergy(10, ROUTE, 1500), 1000)
+		expect.equal(Flight.kmFromEnergy(10, ROUTE), 100) -- no distance: the start speed
+	end)
+
+	t.test("addEnergy flies at the speed of the last planet passed", function()
+		local state = Flight.newState()
+		expect.equal(Flight.addEnergy(state, 100, ROUTE), 1000) -- 0 -> 1000 at the start speed
+		expect.equal(Flight.addEnergy(state, 1, ROUTE), 100) -- the Moon is passed: x10
+		expect.equal(state.Distance, 1100)
+	end)
+
+	-- planKm: the cycle's plan in honest km: what is really flown + the energy still missing at the
+	-- speed here (passing a planet never rewrites the km already flown)
+	t.test("planKm: flown this cycle + the missing energy at the speed here", function()
+		local state = Flight.newState()
+		expect.equal(Flight.planKm(state, 0, 350, ROUTE), 3500)
+		Flight.addEnergy(state, 100, ROUTE) -- 1000 km: at the Moon, x10 from here
+		expect.equal(Flight.planKm(state, 100, 350, ROUTE), 26000) -- 1000 + 250 x 100
+	end)
+
+	t.test("planKm: a met quota keeps the plan it was met with", function()
+		expect.equal(Flight.planKm({ Distance = 5000, CycleDistance = 5000, PlanKm = 3500 }, 400, 350, ROUTE), 3500)
+		expect.equal(Flight.planKm({ Distance = 5000, CycleDistance = 5000 }, 400, 350, ROUTE), 5000) -- never above the flown
+	end)
+
+	t.test("planKm: no float noise in the shown plan, broken values are 0", function()
+		local state = Flight.newState()
+		for _ = 1, 1000 do
+			Flight.addEnergy(state, 0.1, { KmPerMJ = 10 })
+		end
+		expect.equal(Flight.formatDistance(Flight.planKm(state, 100, 35000, { KmPerMJ = 10 })), "350,000 km")
+		expect.equal(Flight.planKm(Flight.newState(), 0 / 0, 350, ROUTE), 3500)
+		expect.equal(Flight.planKm(Flight.newState(), 0, nil, ROUTE), 0)
+	end)
+
+	t.test("startCycle forgets the plan of the cycle before", function()
+		local state = { Distance = 5000, CycleDistance = 5000, PlanKm = 3500 }
+		Flight.startCycle(state)
+		expect.equal(state.PlanKm, nil)
+	end)
+
+	t.test("passedBetween: the planets in (before, after], in route order", function()
+		local names = function(list)
+			local out = {}
+			for _, p in list do
+				table.insert(out, p.Name)
+			end
+			return out
+		end
+		expect.deepEqual(names(Flight.passedBetween(0, 1000, ROUTE)), { "Moon" })
+		expect.deepEqual(names(Flight.passedBetween(1000, 1001, ROUTE)), {})
+		expect.deepEqual(names(Flight.passedBetween(500, 2e6, ROUTE)), { "Moon", "Mars", "Jupiter" })
+		expect.deepEqual(names(Flight.passedBetween(2000, 1000, ROUTE)), {})
+		expect.deepEqual(names(Flight.passedBetween(nil, 1000, ROUTE)), {})
+		expect.deepEqual(names(Flight.passedBetween(0, 1000, nil)), {})
+	end)
+
+	t.test("nextPlanet: the first planet not reached yet, nil past the last", function()
+		expect.equal((Flight.nextPlanet(0, ROUTE) :: any).Name, "Moon")
+		expect.equal((Flight.nextPlanet(1000, ROUTE) :: any).Name, "Mars")
+		expect.equal(Flight.nextPlanet(1e6, ROUTE), nil)
+		expect.equal((Flight.nextPlanet(nil, ROUTE) :: any).Name, "Moon")
+		expect.equal(Flight.nextPlanet(0, { KmPerMJ = 10 }), nil)
+	end)
+
+	t.test("nextText: NEXT, the planet and how far it is; nil past the last", function()
+		expect.equal(Flight.nextText(1500, ROUTE), "NEXT: MARS 48,500 km")
+		expect.equal(Flight.nextText(0, ROUTE), "NEXT: MOON 1,000 km")
+		expect.equal(Flight.nextText(1e6, ROUTE), nil)
+	end)
+
+	t.test("flybyTexts: one notice per planet passed, with the speed-up", function()
+		expect.deepEqual(Flight.flybyTexts(900, 1100, ROUTE), { "Moon passed! Speed x10" })
+		expect.deepEqual(Flight.flybyTexts(900, 2e6, ROUTE), { "Moon passed! Speed x10", "Mars passed! Speed x2.5", "Jupiter passed!" })
+		expect.deepEqual(Flight.flybyTexts(1100, 1200, ROUTE), {})
+		expect.deepEqual(Flight.flybyTexts(nil, nil, ROUTE), {})
+	end)
+
+	t.test("multiplierText: one decimal below 10, whole numbers above", function()
+		expect.equal(Flight.multiplierText(10, 600), "x60")
+		expect.equal(Flight.multiplierText(600, 1100), "x1.8")
+		expect.equal(Flight.multiplierText(100, 250), "x2.5")
+		expect.equal(Flight.multiplierText(100, 100), nil)
+		expect.equal(Flight.multiplierText(100, 50), nil)
+		expect.equal(Flight.multiplierText(0, 50), nil)
+	end)
+
+	t.test("routeText: the planets passed this cycle and the next one", function()
+		expect.equal(Flight.routeText(1500, 1000, ROUTE), "Passed: Moon · Next: Mars in 48,500 km")
+		expect.equal(Flight.routeText(60000, 59500, ROUTE), "Passed: Moon, Mars · Next: Jupiter in 940,000 km")
+		expect.equal(Flight.routeText(500, 500, ROUTE), "Next: Moon in 500 km")
+		expect.equal(Flight.routeText(2e6, 1.5e6, ROUTE), "Passed: Jupiter · Every milestone passed")
+		expect.equal(Flight.routeText(3e6, 1, ROUTE), "Every milestone passed")
+	end)
+
+	t.test("routeText: nil without a route or with a broken distance", function()
+		expect.equal(Flight.routeText(1500, 1000, { KmPerMJ = 10 }), nil)
+		expect.equal(Flight.routeText(nil, 1000, ROUTE), nil)
+		expect.equal(Flight.routeText(1500, nil, ROUTE), "Next: Mars in 48,500 km") -- no cycle distance: nothing passed shown
+	end)
+
+	t.test("hudView: the next planet line with a route, none without", function()
+		expect.equal(Flight.hudView(1500, nil, 0, ROUTE).Next, "NEXT: MARS 48,500 km")
+		expect.equal(Flight.hudView(1500, nil, 0).Next, nil)
+		expect.equal(Flight.hudView(2e6, nil, 0, ROUTE).Next, nil)
+	end)
 end

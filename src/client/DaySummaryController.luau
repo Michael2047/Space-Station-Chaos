@@ -22,6 +22,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local DaySummary = require(ReplicatedStorage.Shared.DaySummary)
+local Flight = require(ReplicatedStorage.Shared.Flight)
 local GameMode = require(ReplicatedStorage.Shared.GameMode)
 local BankruptController = require(script.Parent.BankruptController)
 local PanelKit = require(script.Parent.PanelKit)
@@ -40,12 +41,13 @@ local ROW_GAP = 8
 local ICON = 40
 local FACE = 46
 local NIGHT_BLACK = Color3.fromHex("0E1116") -- darker than the outline, so the panel's edge shows
-local KINDS = { "Mandatory", "Optional", "Quota", "Mvp", "Earnings" }
+local KINDS = { "Mandatory", "Optional", "Quota", "Route", "Mvp", "Earnings" }
 local LOBBY_ANSWER_SECONDS = 15 -- BACK TO LOBBY pressed and still here after this: it works again
 local LABELS = {
 	Mandatory = "Mandatory tasks",
 	Optional = "Optional tasks",
 	Quota = "Distance quota",
+	Route = "Route", -- the planets passed this cycle and the next one (user, 2026-12-10)
 	Mvp = "MVP of the cycle",
 	Earnings = "Earnings",
 }
@@ -183,6 +185,13 @@ local function makeRow(parent: Instance, kind: string): Frame
 		fill.Parent = bar
 		bar.Parent = row
 		icon(row)
+	elseif kind == "Route" then
+		name.Size = UDim2.new(0.5, 0, 0, 34)
+		local detail = label(row, "Detail", "hint", 14)
+		detail.Position = UDim2.fromOffset(14, 30)
+		detail.Size = UDim2.new(1, -28, 0, 22)
+		detail.TextXAlignment = Enum.TextXAlignment.Left
+		detail.TextTruncate = Enum.TextTruncate.AtEnd
 	elseif kind == "Mvp" then
 		local face = Instance.new("ImageLabel")
 		face.Name = "Face"
@@ -550,10 +559,15 @@ function DaySummaryController.fill(screen: Screen, view: DaySummary.View): { Fra
 
 	if view.Energy ~= nil and view.Quota ~= nil then
 		find(rows.Quota, "Icon").Image = if view.QuotaOk then cfg.CheckImage else cfg.CrossImage
-		find(rows.Quota, "Detail").Text = DaySummary.quotaText(view.Energy, view.Quota, Config.Flight)
+		local planKm, flownKm = DaySummary.quotaKm(view, Config.Flight)
+		find(rows.Quota, "Detail").Text = DaySummary.quotaText(planKm, flownKm)
 		local fill = find(rows.Quota, "Fill")
-		fill.Size = UDim2.fromScale(DaySummary.quotaShare(view.Energy, view.Quota), 1)
+		fill.Size = UDim2.fromScale(DaySummary.quotaShare(flownKm, planKm), 1)
 		fill.BackgroundColor3 = if view.QuotaOk then Palette.StatusGreen else Palette.AlarmRed
+	end
+
+	if view.Distance ~= nil then
+		find(rows.Route, "Detail").Text = Flight.routeText(view.Distance, view.CycleDistance, Config.Flight) or ""
 	end
 
 	local mvp = view.Mvp
@@ -757,6 +771,9 @@ function DaySummaryController.previewSummary(player: Player): { [string]: any }
 		Mvp = player.DisplayName,
 		MvpUserId = player.UserId,
 		MvpPoints = 11,
+		Distance = 1000000, -- past the Moon this cycle
+		CycleDistance = 700000,
+		PlanDistance = 2680000, -- + the missing 3,300 MJ at the Moon's speed
 	}
 end
 

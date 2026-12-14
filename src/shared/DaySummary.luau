@@ -2,7 +2,8 @@
 -- The end-of-day screen: what it shows and when (pure logic, no services; the screen itself is
 -- DaySummaryController, numbers in Config.DaySummary).
 -- Rows (user's list, 2026-12-02): mandatory tasks done? (tick / cross), optional tasks n/total, the
--- energy quota met? (required / flown, shown in km), the MVP (avatar face; no row when playing alone) and the
+-- energy quota met? (required / flown, shown in km), the route (planets passed this cycle, the next
+-- one; user 2026-12-10), the MVP (avatar face; no row when playing alone) and the
 -- earnings of the day: energy money + waste sold + optional task rewards - the fine (missed quota
 -- and missed mandatory tasks).
 -- The summary comes over the network (DayEvent "DayEnd"): anything in it may be missing or broken.
@@ -20,6 +21,9 @@ export type View = {
 	Energy: number?, -- MJ produced; nil = no quota row
 	Quota: number?, -- MJ required
 	QuotaOk: boolean?,
+	Distance: number?, -- km from Earth this mission; nil = no route row
+	CycleDistance: number?, -- km flown this cycle (the planets passed this cycle)
+	PlanDistance: number?, -- the cycle's plan in km (Flight.planKm on the server)
 	Mvp: Mvp?,
 	Earnings: Earnings,
 	Training: boolean, -- the training day (summary.Training): it has no optional tasks
@@ -35,7 +39,7 @@ export type Timeline = {
 
 local DaySummary = {}
 
-DaySummary.MAX_ROWS = 5
+DaySummary.MAX_ROWS = 6
 
 local function isNumber(v: any): boolean
 	return type(v) == "number" and v == v and math.abs(v) ~= math.huge
@@ -49,6 +53,7 @@ function DaySummary.view(day: any, summary: any): View
 	local s = if type(summary) == "table" then summary else {}
 	local energy: number? = if isNumber(s.Energy) and isNumber(s.Quota) then count(s.Energy) else nil
 	local quota: number? = if energy ~= nil then count(s.Quota) else nil
+	local distance: number? = if isNumber(s.Distance) then count(s.Distance) else nil
 	local mvp: Mvp? = nil
 	if type(s.Mvp) == "string" and isNumber(s.MvpUserId) and isNumber(s.MvpPoints) then
 		mvp = { Name = s.Mvp, UserId = s.MvpUserId, Points = s.MvpPoints }
@@ -62,6 +67,9 @@ function DaySummary.view(day: any, summary: any): View
 		Energy = energy,
 		Quota = quota,
 		QuotaOk = if energy ~= nil and quota ~= nil then energy >= quota else nil,
+		Distance = distance,
+		CycleDistance = if distance ~= nil then count(s.CycleDistance) else nil,
+		PlanDistance = if distance ~= nil and isNumber(s.PlanDistance) then count(s.PlanDistance) else nil,
 		Mvp = mvp,
 		Earnings = { Energy = earned, Sales = sales, Tasks = tasks, Fine = fine, Total = earned + sales + tasks - fine },
 		Training = s.Training == true,
@@ -81,6 +89,9 @@ function DaySummary.rows(view: View): { string }
 	if view.Energy ~= nil then
 		table.insert(rows, "Quota")
 	end
+	if view.Distance ~= nil then
+		table.insert(rows, "Route")
+	end
 	if view.Mvp ~= nil then
 		table.insert(rows, "Mvp")
 	end
@@ -96,11 +107,18 @@ function DaySummary.countText(done: number, total: number): string
 	return string.format("%d/%d", done, total)
 end
 
--- The quota row in km (user, 2026-12-10: "Required 350,000 km · Flown 120,000 km"); energy and quota
--- are MJ, flight: Config.Flight.
-function DaySummary.quotaText(energy: number, quota: number, flight: any): string
-	return "Required " .. Flight.formatDistance(Flight.kmFromEnergy(quota, flight))
-		.. " · Flown " .. Flight.formatDistance(Flight.kmFromEnergy(energy, flight))
+-- The quota row's numbers in km: the plan and what was really flown this cycle. A summary without them
+-- shows the energy (MJ) at the start speed. flight: Config.Flight.
+function DaySummary.quotaKm(view: View, flight: any): (number, number)
+	if view.PlanDistance ~= nil and view.CycleDistance ~= nil then
+		return view.PlanDistance, view.CycleDistance
+	end
+	return Flight.kmFromEnergy(view.Quota, flight), Flight.kmFromEnergy(view.Energy, flight)
+end
+
+-- The quota row in km (user, 2026-12-10: "Required 350,000 km · Flown 120,000 km").
+function DaySummary.quotaText(planKm: number, flownKm: number): string
+	return "Required " .. Flight.formatDistance(planKm) .. " · Flown " .. Flight.formatDistance(flownKm)
 end
 
 -- How full the energy bar is: 0..1 (no quota counts as met).

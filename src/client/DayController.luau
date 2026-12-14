@@ -113,7 +113,9 @@ function DayController.start()
 	local statusLines = { { tiredLabel, 58 }, { boostLabel, 82 }, { coffeeLabel, 106 } }
 	local function placeStatusLines()
 		local burning = Fire.anyBurning(facility:GetAttributes(), Config.Fire.Systems)
-		local shift = AlertPlates.layout(facility:GetAttribute("ReactorAlarm") == true, burning, Config.AlertPlates).Shift
+		local phase = facility:GetAttribute("StormPhase")
+		local stormShows = phase == "Warning" or phase == "Storm"
+		local shift = AlertPlates.layout(facility:GetAttribute("ReactorAlarm") == true, burning, Config.AlertPlates, stormShows).Shift
 		for _, line in statusLines do
 			(line[1] :: TextLabel).Position = UDim2.new(0.5, 0, 0, (line[2] :: number) + shift)
 		end

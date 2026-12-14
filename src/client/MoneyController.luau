@@ -15,6 +15,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Economy = require(ReplicatedStorage.Shared.Economy)
 local Flight = require(ReplicatedStorage.Shared.Flight)
+local Storm = require(ReplicatedStorage.Shared.Storm)
 
 local HudKit = require(script.Parent.HudKit)
 
@@ -23,6 +24,7 @@ local MoneyController = {}
 function MoneyController.start()
 	local player = Players.LocalPlayer
 	local state = ReplicatedStorage:WaitForChild("DayState")
+	local facility = ReplicatedStorage:WaitForChild("FacilityState")
 
 	-- top of the HUD's right column (on a phone the bars stack under it: StatusController)
 	local column = HudKit.rightColumn(player:WaitForChild("PlayerGui"))
@@ -44,7 +46,9 @@ function MoneyController.start()
 		money.Today.Text = text
 		money.Today.Visible = type(earned) == "number"
 		HudKit.setForecastMood(money.Today, mood, os.clock())
-		HudKit.setFlight(money, Flight.hudView(state:GetAttribute("Distance"), state:GetAttribute("OutOfFuelEndsAt"), workspace:GetServerTimeNow()))
+		local view = Flight.hudView(state:GetAttribute("Distance"), state:GetAttribute("OutOfFuelEndsAt"), workspace:GetServerTimeNow(), Config.Flight)
+		view.Distance ..= Storm.hudSuffix(facility:GetAttribute("ShieldsUp"), Config.Storm) -- the shields slow the ship
+		HudKit.setFlight(money, view)
 	end
 	state.AttributeChanged:Connect(redraw)
 	redraw()

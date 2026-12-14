@@ -53,7 +53,7 @@ return function(t)
 		expect.truthy(screen.Gui.IgnoreGuiInset) -- the black covers the top bar too
 		-- Global (this place's default) drew the panel over its own rows and title
 		expect.equal(screen.Gui.ZIndexBehavior, Enum.ZIndexBehavior.Sibling)
-		for _, kind in { "Mandatory", "Optional", "Quota", "Mvp", "Earnings" } do
+		for _, kind in { "Mandatory", "Optional", "Quota", "Route", "Mvp", "Earnings" } do
 			expect.truthy(screen.Rows[kind] ~= nil)
 		end
 		screen.Gui:Destroy()
@@ -321,6 +321,24 @@ return function(t)
 		screen.Gui:Destroy()
 	end)
 
+	-- the route row (user, 2026-12-10): planets passed this cycle and the next one, from Config.Flight
+	t.test("fill: the route row with the planets passed this cycle and the next one", function()
+		local screen = DaySummaryController.makeScreen()
+		local summary = table.clone(FULL)
+		summary.Distance = 1000000
+		summary.CycleDistance = 700000
+		summary.PlanDistance = 2800000
+		local shown = DaySummaryController.fill(screen, DaySummary.view(3, summary))
+		expect.equal(#shown, 6)
+		expect.equal(shown[4], screen.Rows.Route)
+		expect.equal(screen.Rows.Route:FindFirstChild("Label").Text, "Route")
+		local Flight = require(ReplicatedStorage.Shared.Flight)
+		expect.equal(screen.Rows.Route:FindFirstChild("Detail", true).Text, Flight.routeText(1000000, 700000, Config.Flight))
+		expect.equal(screen.Rows.Quota:FindFirstChild("Detail", true).Text, "Required 2.80M km · Flown 700,000 km")
+		expect.near(screen.Rows.Quota:FindFirstChild("Fill", true).Size.X.Scale, 0.25) -- the bar matches the km
+		screen.Gui:Destroy()
+	end)
+
 	t.test("fill: no quota row and no MVP row when the summary has none", function()
 		local screen = DaySummaryController.makeScreen()
 		local shown = DaySummaryController.fill(screen, DaySummary.view(1, { MandatoryDone = 0, MandatoryTotal = 2 }))
@@ -395,9 +413,10 @@ return function(t)
 	t.test("previewSummary fills every row, with the player as the MVP", function()
 		local summary = DaySummaryController.previewSummary({ DisplayName = "Alex", UserId = 123 } :: any)
 		local view = DaySummary.view(3, summary)
-		expect.deepEqual(DaySummary.rows(view), { "Mandatory", "Optional", "Quota", "Mvp", "Earnings" })
+		expect.deepEqual(DaySummary.rows(view), { "Mandatory", "Optional", "Quota", "Route", "Mvp", "Earnings" })
 		expect.equal((view.Mvp :: any).UserId, 123)
 		expect.equal((view.Mvp :: any).Name, "Alex")
 		expect.truthy(view.Earnings.Sales > 0 and view.Earnings.Fine > 0) -- the whole breakdown shows
+		expect.truthy((view.PlanDistance :: any) > (view.CycleDistance :: any)) -- the sample quota is missed
 	end)
 end

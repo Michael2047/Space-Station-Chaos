@@ -45,7 +45,8 @@ export type TaskPanel = {
 
 export type Bar = { Frame: Frame, Fill: Frame, Text: TextLabel, Icon: Frame }
 -- Distance: "EARTH 1.23M km" under the money line; OutOfFuel: the red countdown under it (hidden)
-export type Money = { Frame: Frame, Amount: TextLabel, Today: TextLabel, Distance: TextLabel, OutOfFuel: TextLabel }
+-- Next: the next planet on the route under the distance (hidden past the last; user, 2026-12-10)
+export type Money = { Frame: Frame, Amount: TextLabel, Today: TextLabel, Distance: TextLabel, Next: TextLabel, OutOfFuel: TextLabel }
 
 local function new(className: string, props: { [string]: any }, parent: Instance?): any
 	local object = Instance.new(className)
@@ -981,18 +982,26 @@ function HudKit.makeMoneyPanel(): Money
 	distance.LayoutOrder = 3
 	distance.Size = UDim2.fromOffset(0, 18)
 	distance.AutomaticSize = Enum.AutomaticSize.X
+	local nextPlanet = label("Next", "", 13, FONT, Palette.PaperCream, frame)
+	nextPlanet.LayoutOrder = 4
+	nextPlanet.Size = UDim2.fromOffset(0, 16)
+	nextPlanet.AutomaticSize = Enum.AutomaticSize.X
+	nextPlanet.Visible = false
 	local outOfFuel = label("OutOfFuel", "", 17, Enum.Font.GothamBlack, Palette.AlarmRed, frame)
-	outOfFuel.LayoutOrder = 4
+	outOfFuel.LayoutOrder = 5
 	outOfFuel.Size = UDim2.fromOffset(0, 20)
 	outOfFuel.AutomaticSize = Enum.AutomaticSize.X
 	outOfFuel.Visible = false
 
-	return { Frame = frame, Amount = amount, Today = today, Distance = distance, OutOfFuel = outOfFuel }
+	return { Frame = frame, Amount = amount, Today = today, Distance = distance, Next = nextPlanet, OutOfFuel = outOfFuel }
 end
 
--- Shows Flight.hudView: the distance always, the countdown only while it runs.
-function HudKit.setFlight(money: Money, view: { Distance: string, Warning: string? })
+-- Shows Flight.hudView: the distance always, the next planet while there is one, the countdown only
+-- while it runs.
+function HudKit.setFlight(money: Money, view: { Distance: string, Warning: string?, Next: string? })
 	money.Distance.Text = view.Distance
+	money.Next.Visible = view.Next ~= nil
+	money.Next.Text = view.Next or ""
 	money.OutOfFuel.Visible = view.Warning ~= nil
 	money.OutOfFuel.Text = view.Warning or ""
 end

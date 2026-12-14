@@ -9,6 +9,8 @@
 -- Rules and numbers: Shared.Economy and Config.Economy.
 -- The same energy moves the ship away from Earth (Shared.Flight, user 2026-12-10): the quota stays MJ
 -- inside, players see km (the task's progress, Distance). No energy in a blackout: the ship stands.
+-- Planets on the route (Config.Flight.Planets): a notice to everyone when one is passed; past it the
+-- ship is faster. Players see honest km: what was really flown, and a plan that grows past a planet.
 --
 -- Replicated to clients as attributes of ReplicatedStorage.DayState (clients only read them):
 --   Money (team balance), EarnedToday (paid next morning), EnergyToday, Quota (MJ),
@@ -106,12 +108,12 @@ export type MorningNotice = { Text: string, Delay: number, Seconds: number? }
 -- (Shared.Difficulty, user 2026-12-07). Notices replace each other, so the tier comes NoticeDelaySeconds
 -- later and stays NoticeSeconds.
 -- flight: Config.Flight (the new tier's plan in km)
-function EconomyServer.morningNotices(newDay: number, paidText: string?, difficulty: any, flight: any?): { MorningNotice }
+function EconomyServer.morningNotices(newDay: number, paidText: string?, difficulty: any, flight: any?, distance: number?): { MorningNotice }
 	local list: { MorningNotice } = {}
 	if paidText then
 		table.insert(list, { Text = paidText, Delay = 0 })
 	end
-	local tier = Difficulty.morningText(newDay, difficulty, flight)
+	local tier = Difficulty.morningText(newDay, difficulty, flight, distance)
 	if tier then
 		table.insert(list, { Text = tier, Delay = if paidText then difficulty.NoticeDelaySeconds else 0, Seconds = difficulty.NoticeSeconds })
 	end
@@ -121,10 +123,23 @@ end
 -- The day's summary for the end-of-day screen: a copy (the pending day stays as it is) marked
 -- Bankrupt when the evening leaves a debt (user, 2026-12-07: then no end-of-day screen, straight to
 -- the station's gate with the bail-out window). Training has no bankruptcy.
-function EconomyServer.daySummary(summary: { [string]: any }, debt: number, training: boolean): { [string]: any }
+-- With the flight: the mission's and the cycle's distance for the route row, the plan in km for the
+-- quota row (flightCfg: Config.Flight).
+function EconomyServer.daySummary(summary: { [string]: any }, debt: number, training: boolean, flight: Flight.State?, flightCfg: any?): { [string]: any }
 	local out = table.clone(summary)
 	out.Bankrupt = not training and debt > 0
+	if flight then
+		out.Distance = flight.Distance
+		out.CycleDistance = flight.CycleDistance
+		out.PlanDistance = Flight.planKm(flight, summary.Energy, summary.Quota, flightCfg)
+	end
 	return out
+end
+
+-- The quota task's progress: "120,000 / 350,000 km": the km really flown this cycle / the plan
+-- (Flight.planKm: past a planet the missing energy gives more km, so the plan grows).
+function EconomyServer.progressText(state: Economy.State, flight: Flight.State, flightCfg: any): string
+	return Flight.progressText(flight.CycleDistance, Flight.planKm(flight, state.Energy, state.Quota, flightCfg))
 end
 
 -- One tick's energy (MJ): into the day's quota and into the ship's distance; after the evening (the
@@ -132,6 +147,9 @@ end
 function EconomyServer.addEnergy(state: Economy.State, flight: Flight.State, energy: number, flightCfg: any): number
 	if state.Pending ~= nil then
 		return 0
+	end
+	if not Economy.quotaMet(state) then
+		flight.PlanKm = Flight.planKm(flight, state.Energy, state.Quota, flightCfg) -- kept once it is met
 	end
 	Economy.addEnergy(state, energy)
 	return Flight.addEnergy(flight, energy, flightCfg)
@@ -171,13 +189,13 @@ function EconomyServer.start(day: DayApi): Api
 		dayState:SetAttribute("CycleDistance", flight.CycleDistance)
 		-- the training has no bankruptcy: no fine forecast there
 		dayState:SetAttribute("FineTonight", if training then nil else Economy.fineNow(state, cfg, day.missedFine()))
-		day.setProgress(QUOTA_TASK, Flight.progressText(flight.CycleDistance, Flight.kmFromEnergy(state.Quota, Config.Flight)))
+		day.setProgress(QUOTA_TASK, EconomyServer.progressText(state, flight, Config.Flight))
 	end
 
 	day.onDayEnding(function()
 		local summary = Economy.closeDay(state, cfg, day.missedFine())
 		publish()
-		return EconomyServer.daySummary(summary :: any, Economy.debt(state), training)
+		return EconomyServer.daySummary(summary :: any, Economy.debt(state), training, flight, Config.Flight)
 	end)
 
 	-- bankrupt: the window before the next morning (the training has no next morning)
@@ -228,7 +246,7 @@ function EconomyServer.start(day: DayApi): Api
 		quotaDone = false
 		publish()
 		local paidText = if paid then Economy.morningText(newDay, paid) else nil
-		for _, n in EconomyServer.morningNotices(newDay, paidText, cfg.Difficulty, Config.Flight) do
+		for _, n in EconomyServer.morningNotices(newDay, paidText, cfg.Difficulty, Config.Flight, flight.Distance) do
 			task.delay(n.Delay, function()
 				notice:FireAllClients(n.Text, n.Seconds)
 			end)
@@ -253,7 +271,11 @@ function EconomyServer.start(day: DayApi): Api
 			last = now
 			if day.isRunning() then
 				local blackout = facility:GetAttribute("Blackout") == true
+				local before = flight.Distance
 				EconomyServer.addEnergy(state, flight, Economy.energyStep(facility:GetAttribute("Power"), dt, blackout), Config.Flight)
+				for _, text in Flight.flybyTexts(before, flight.Distance, Config.Flight) do
+					notice:FireAllClients(text) -- a planet passed: the ship is faster from now on
+				end
 				if not quotaDone and Economy.quotaMet(state) then
 					quotaDone = true
 					day.completeTask(QUOTA_TASK, nil)

@@ -44,7 +44,7 @@ function MoneyController.start()
 		money.Today.Text = text
 		money.Today.Visible = type(earned) == "number"
 		HudKit.setForecastMood(money.Today, mood, os.clock())
-		HudKit.setFlight(money, Flight.hudView(state:GetAttribute("Distance"), state:GetAttribute("OutOfFuelEndsAt"), workspace:GetServerTimeNow()))
+		HudKit.setFlight(money, Flight.hudView(state:GetAttribute("Distance"), state:GetAttribute("OutOfFuelEndsAt"), workspace:GetServerTimeNow(), Config.Flight))
 	end
 	state.AttributeChanged:Connect(redraw)
 	redraw()

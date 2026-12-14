@@ -93,6 +93,21 @@ return function(t)
 		expect.falsy(EconomyServer.daySummary(summary, 0, false).Bankrupt)
 		expect.falsy(EconomyServer.daySummary(summary, 330, true).Bankrupt) -- training: no bankruptcy
 	end)
+
+	-- the cycle screen shows the route (user, 2026-12-10): the summary carries the ship's distance
+	t.test("daySummary: carries the mission's and the cycle's distance", function()
+		local out = EconomyServer.daySummary({ Earned = 1 }, 0, false, { Distance = 1500, CycleDistance = 1000 })
+		expect.equal(out.Distance, 1500)
+		expect.equal(out.CycleDistance, 1000)
+		expect.equal(EconomyServer.daySummary({ Earned = 1 }, 0, false).Distance, nil)
+	end)
+
+	t.test("daySummary: carries the cycle's plan in km", function()
+		local route = { KmPerMJ = 10, Planets = { { Name = "Moon", Distance = 1000, KmPerMJ = 100 } } }
+		local out = EconomyServer.daySummary({ Energy = 100, Quota = 350 }, 0, false, { Distance = 1000, CycleDistance = 1000 }, route)
+		expect.equal(out.PlanDistance, 26000)
+		expect.equal(EconomyServer.daySummary({ Energy = 100, Quota = 350 }, 0, false).PlanDistance, nil)
+	end)
 	-- buying more than once (user, 2026-12-07): a purchase that leaves a debt starts the 20 s again and
 	-- the window says how much is paid and how much is still needed
 	t.test("a part paid: the time starts again from the payment, the window says what is paid", function()
@@ -188,6 +203,24 @@ return function(t)
 		expect.equal(state.Energy, 60)
 		expect.equal(flight.Distance, 600)
 		expect.equal(flight.CycleDistance, 600)
+	end)
+
+	-- the plan in the task list is honest km: "flown" is what the ship really flew this cycle (seen in
+	-- play: "24.00M / 21.00M km" with the ship 400,000 km from Earth)
+	t.test("progressText: the km really flown / the plan, also past a planet", function()
+		local Economy = require(game:GetService("ReplicatedStorage").Shared.Economy)
+		local Flight = require(game:GetService("ReplicatedStorage").Shared.Flight)
+		local route = { KmPerMJ = 10, Planets = { { Name = "Moon", Distance = 1000, KmPerMJ = 100 } } }
+		local state, flight = Economy.newState(ECON), Flight.newState()
+		state.Energy, state.Quota = 0, 350
+		EconomyServer.addEnergy(state, flight, 50, route)
+		expect.equal(EconomyServer.progressText(state, flight, route), "500 / 3,500 km")
+		EconomyServer.addEnergy(state, flight, 50, route) -- the Moon: x10 from here
+		expect.equal(EconomyServer.progressText(state, flight, route), "1,000 / 26,000 km")
+		EconomyServer.addEnergy(state, flight, 250, route) -- met
+		expect.equal(EconomyServer.progressText(state, flight, route), "26,000 / 26,000 km")
+		EconomyServer.addEnergy(state, flight, 10, route) -- above the plan: the plan stays
+		expect.equal(EconomyServer.progressText(state, flight, route), "27,000 / 26,000 km")
 	end)
 
 	t.test("addEnergy: nothing after the evening, nothing for broken energy", function()

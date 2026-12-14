@@ -1627,6 +1627,27 @@ return function(t)
 		expect.truthy(firstQuotaKm >= 100000)
 	end)
 
+	-- planets on the route (user, 2026-12-10): honest km in route order, each one at least as fast
+	t.test("flight: the planets are in route order, named, and never slow the ship down", function()
+		local planets = Config.Flight.Planets
+		expect.truthy(type(planets) == "table" and #planets >= 5)
+		expect.equal(planets[1].Name, "Moon")
+		local lastDistance, lastSpeed = 0, Config.Flight.KmPerMJ
+		for _, p in planets do
+			expect.truthy(type(p.Name) == "string" and #p.Name > 0)
+			expect.truthy(p.Distance > lastDistance)
+			expect.truthy(p.KmPerMJ >= lastSpeed)
+			lastDistance, lastSpeed = p.Distance, p.KmPerMJ
+		end
+	end)
+
+	-- the first cycle's plan reaches about the Moon; the Moon is passed early in cycle 2
+	t.test("flight: the Moon is just beyond the first cycle's plan", function()
+		local firstQuotaKm = Config.Difficulty.Tiers[1].Quota * Config.Flight.KmPerMJ
+		local moon = Config.Flight.Planets[1].Distance
+		expect.truthy(moon > firstQuotaKm and moon < 2 * firstQuotaKm)
+	end)
+
 	-- out of fuel (user, 2026-12-10): a warning, then 30 s to find or buy fuel; checked every second or so
 	t.test("flight: the out-of-fuel countdown is 30 s, checked often enough", function()
 		expect.equal(Config.Flight.OutOfFuelSeconds, 30)

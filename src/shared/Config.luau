@@ -484,6 +484,23 @@ Config.Flight = table.freeze({
 	-- fuel -> a warning, then this long to find or buy a cell, else the mission is lost (FlightServer)
 	OutOfFuelSeconds = 30,
 	CheckSeconds = 0.5, -- how often the server looks
+	-- Planets on the route (user, 2026-12-10): honest km from Earth (closest approach, rounded),
+	-- flyby only. Reaching one passes it: a notice, and from then on the engine gives its KmPerMJ
+	-- (gravity assist). Speeds are picked so the next milestone takes ~2-3 cycles at the quota of
+	-- that time (Difficulty tiers): KmPerMJ ~ gap to the next / (2.5 x the cycle's MJ). Order = route
+	-- order; a speed is never lower than the one before (Config_Test).
+	Planets = table.freeze({
+		table.freeze({ Name = "Moon", Distance = 384400, KmPerMJ = 600 }), -- passed early in cycle 2
+		table.freeze({ Name = "Mars", Distance = 54600000, KmPerMJ = 1100 }),
+		table.freeze({ Name = "Asteroid Belt", Distance = 180000000, KmPerMJ = 3100 }),
+		table.freeze({ Name = "Jupiter", Distance = 588000000, KmPerMJ = 4200 }),
+		table.freeze({ Name = "Saturn", Distance = 1200000000, KmPerMJ = 8600 }),
+		table.freeze({ Name = "Uranus", Distance = 2600000000, KmPerMJ = 9700 }),
+		table.freeze({ Name = "Neptune", Distance = 4300000000, KmPerMJ = 18300 }),
+		table.freeze({ Name = "Kuiper Belt", Distance = 7500000000, KmPerMJ = 60000 }),
+		table.freeze({ Name = "Heliopause", Distance = 18000000000, KmPerMJ = 230000000 }), -- the edge of the Solar System
+		table.freeze({ Name = "Proxima Centauri", Distance = 40000000000000, KmPerMJ = 230000000 }), -- 4.2 light years
+	}),
 })
 
 -- The training shift (TutorialServer / TutorialController, rules: Shared.Tutorial). Chosen in the

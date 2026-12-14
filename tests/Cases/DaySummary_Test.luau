@@ -27,6 +27,18 @@ return function(t)
 		Mvp = "Alex",
 		MvpUserId = 123,
 		MvpPoints = 11,
+		Distance = 1500,
+		CycleDistance = 1000,
+		PlanDistance = 26000,
+	}
+
+	-- the route on the screen (user, 2026-12-10): a test route with two planets
+	local ROUTE = {
+		KmPerMJ = 10,
+		Planets = {
+			{ Name = "Moon", Distance = 1000, KmPerMJ = 100 },
+			{ Name = "Mars", Distance = 50000, KmPerMJ = 250 },
+		},
 	}
 
 	-- view: the summary the server sent (anything may be missing) -> what the rows show
@@ -42,6 +54,18 @@ return function(t)
 		expect.equal(v.QuotaOk, false)
 		expect.deepEqual(v.Mvp, { Name = "Alex", UserId = 123, Points = 11 })
 		expect.deepEqual(v.Earnings, { Energy = 412, Sales = 150, Tasks = 0, Fine = 66, Total = 496 })
+	end)
+
+	t.test("view: the ship's distance (mission and cycle) for the route row; missing or broken = none", function()
+		local v = DaySummary.view(3, FULL)
+		expect.equal(v.Distance, 1500)
+		expect.equal(v.CycleDistance, 1000)
+		local w = DaySummary.view(3, { Distance = "far", CycleDistance = -5 })
+		expect.equal(w.Distance, nil)
+		expect.equal(v.PlanDistance, 26000)
+		expect.equal(w.PlanDistance, nil)
+		expect.equal(DaySummary.view(3, { Distance = 1500, PlanDistance = 0 / 0 }).PlanDistance, nil)
+		expect.equal(DaySummary.view(3, { Distance = 1500, CycleDistance = -5 }).CycleDistance, 0)
 	end)
 
 	t.test("view: a mandatory task left undone is a fail", function()
@@ -91,7 +115,7 @@ return function(t)
 	-- rows: which rows the screen shows, in order
 
 	t.test("rows of a full view", function()
-		expect.deepEqual(DaySummary.rows(DaySummary.view(3, FULL)), { "Mandatory", "Optional", "Quota", "Mvp", "Earnings" })
+		expect.deepEqual(DaySummary.rows(DaySummary.view(3, FULL)), { "Mandatory", "Optional", "Quota", "Route", "Mvp", "Earnings" })
 	end)
 
 	t.test("rows skip the quota and the MVP when they are unknown", function()
@@ -104,7 +128,7 @@ return function(t)
 		summary.Training = true
 		local view = DaySummary.view(1, summary)
 		expect.truthy(view.Training)
-		expect.deepEqual(DaySummary.rows(view), { "Mandatory", "Quota", "Mvp", "Earnings" })
+		expect.deepEqual(DaySummary.rows(view), { "Mandatory", "Quota", "Route", "Mvp", "Earnings" })
 		expect.falsy(DaySummary.view(1, FULL).Training)
 	end)
 
@@ -126,8 +150,23 @@ return function(t)
 
 	-- the cycle's plan in km (user, 2026-12-10): energy stays MJ inside, the screen shows km
 	t.test("quotaText: required first, then flown, in km (user's order)", function()
-		expect.equal(DaySummary.quotaText(41200, 44500, { KmPerMJ = 10 }), "Required 445,000 km · Flown 412,000 km")
-		expect.equal(DaySummary.quotaText(41200, 44500, { KmPerMJ = 1 }), "Required 44,500 km · Flown 41,200 km")
+		expect.equal(DaySummary.quotaText(445000, 412000), "Required 445,000 km · Flown 412,000 km")
+	end)
+
+	-- honest km: the server's plan and the km really flown; without them the MJ at the start speed
+	t.test("quotaKm: the plan and the km really flown this cycle", function()
+		local plan, flown = DaySummary.quotaKm(DaySummary.view(3, FULL), ROUTE)
+		expect.equal(plan, 26000)
+		expect.equal(flown, 1000)
+	end)
+
+	t.test("quotaKm: without the ship's distance the energy at the start speed", function()
+		local plan, flown = DaySummary.quotaKm(DaySummary.view(3, { Energy = 412, Quota = 445 }), ROUTE)
+		expect.equal(plan, 4450)
+		expect.equal(flown, 4120)
+		local noPlan, none = DaySummary.quotaKm(DaySummary.view(3, {}), ROUTE)
+		expect.equal(noPlan, 0)
+		expect.equal(none, 0)
 	end)
 
 	-- quotaShare: how full the energy bar is (0..1)
